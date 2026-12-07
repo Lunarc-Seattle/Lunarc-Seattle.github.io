@@ -37,7 +37,7 @@ Most updates are a file swap. Add a file with the name and folder below, and the
 - Bee Lab and Scardi garden boards: images/bee-lab.jpg and images/scardi.jpg replace the line drawings.
 - Audit tool screenshot: images/audit-tool.jpg replaces the diagram.
 
-Text lives in index.html. Each section has an id (about, news, research, work, experience, education, design, contact), so searching for `id="news"` jumps to the news list. Adding a board to a project, or a whole new project, also means editing that card's `data-gallery` list in the Design section.
+Text lives in index.html. Each section has an id (about, research, work, experience, education, design, contact), so searching for `id="work"` jumps to the projects. Adding a board to a project, or a whole new project, also means editing that card's `data-gallery` list in the Design section.
 
 ## Publishing
 
