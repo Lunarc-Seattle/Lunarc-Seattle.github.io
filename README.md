@@ -16,10 +16,10 @@ images/
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
   design/
-    debary/                 DeBary Agrihood, 3 boards and a cover
-    sri-lanka/              Mangrove Nourishment, 2 boards and a cover
+    debary/                 DeBary Agrihood, 3 boards
+    sri-lanka/              Mangrove Nourishment, 2 boards
     st-augustine/           flood and coastline urban design
-    nanjing/                Intelligent Dynamic, 5 parts and a cover
+    nanjing/                Intelligent Dynamic, 5 parts
 pdf/
   fig1_inundation_small_multiples.pdf
   fig2_land_loss_by_level.pdf
@@ -31,7 +31,7 @@ pdf/
 Most updates are a file swap. Add a file with the name and folder below, and the page picks it up without any code change:
 
 - Photo: images/portrait.jpg, square, head and shoulders or chest up, at least 600 px wide. Until it exists, the profile card shows my initials.
-- Design boards: images/design/&lt;project&gt;/01.jpg, 02.jpg and so on, plus cover.jpg for the card.
+- Design boards: images/design/&lt;project&gt;/01.jpg, 02.jpg and so on. Each project also needs a tab and a panel in the Design section of index.html.
 - Bee Lab and Scardi garden boards: images/bee-lab.jpg and images/scardi.jpg replace the line drawings.
 - Audit tool screenshot: images/audit-tool.jpg replaces the diagram.
 
