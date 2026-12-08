@@ -4,7 +4,9 @@ The source of my personal website, https://lunarc-seattle.github.io.
 
 I'm Jie (Fia) Yin, a master's student in Information Systems at Northeastern University in San Jose and a TA for its graduate course on large language models. The site brings together my LLM post-training research, the software I've built, my work experience and my landscape design work.
 
-It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. Two parts are interactive. In the sea level rise pipeline card you can move the sea level from 0 to 9 ft and watch St. Augustine flood; the map is drawn on a canvas from a dot grid I made from the pipeline's five inundation maps. In Design work, each project opens its full boards in a viewer.
+It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. A numbered side navigation follows you down the page and marks the section on screen; on phones it becomes a top bar.
+
+The page opens with a looping screen recording of my storm surge simulator, taken from the live site. Projects, Experience and Design each show a list on the left and one entry at a time on the right. In the sea level rise pipeline entry you can move the sea level from 0 to 9 ft and watch St. Augustine flood; the map is drawn on a canvas from a dot grid I made from the pipeline's five inundation maps. Every picture on the page is real work: recordings, figures, screenshots and design boards.
 
 ## What's in the repo
 
@@ -12,13 +14,18 @@ It is one static page with no build step and no framework: plain HTML, CSS and J
 index.html                  the whole page: text, styles and scripts
 robots.txt                  asks crawlers to stay off the site
 images/
+  portrait.jpg              profile photo, also in the side navigation
+  og-preview.jpg            link preview image for LinkedIn and other sites, 1200 x 627
+  simulator-reel.webp       looping recording of the storm surge simulator, shown at the top
+  simulator-poster.jpg      still frame of the recording, shown when it is paused
+  breath-training.jpg       Breath Training game screen and 3D model
   fig1_inundation_small_multiples.jpg    sea level rise pipeline figures
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
   design/
     debary/                 DeBary Agrihood, 3 boards
     sri-lanka/              Mangrove Nourishment, 2 boards
-    st-augustine/           flood and coastline urban design
+    st-augustine/           flood and coastline urban design, 1 board
     nanjing/                Intelligent Dynamic, 5 parts
 pdf/
   fig1_inundation_small_multiples.pdf
@@ -28,14 +35,13 @@ pdf/
 
 ## Updating the site
 
-Most updates are a file swap. Add a file with the name and folder below, and the page picks it up without any code change:
+Text lives in index.html. Each section has an id (about, research, projects, experience, design, contact), so searching for `id="projects"` jumps to the projects. Comments marked TODO point at the places that still need something from me.
 
-- Photo: images/portrait.jpg, square, head and shoulders or chest up, at least 600 px wide. Until it exists, the profile card shows my initials.
-- Design boards: images/design/&lt;project&gt;/01.jpg, 02.jpg and so on. Each project also needs a tab and a panel in the Design section of index.html.
-- Bee Lab and Scardi garden boards: images/bee-lab.jpg and images/scardi.jpg replace the line drawings.
-- Audit tool screenshot: images/audit-tool.jpg replaces the diagram.
-
-Text lives in index.html. Each section has an id (about, research, work, experience, education, design, contact), so searching for `id="work"` jumps to the projects. Adding a board to a project, or a whole new project, also means editing that card's `data-gallery` list in the Design section.
+- Photo: replace images/portrait.jpg with a square photo, at least 600 px wide.
+- A picture in a gallery: every gallery is a `div class="gallery"`. Add a `figure class="g-slide"` with the image, a matching `button class="g-thumb"`, and the caption in the gallery's `data-gallery` list, in the same order. All pictures in one gallery share one frame, so they never change size while you click through.
+- A design project: copy one tab button and its panel in the Design section, give both a new id, and put the boards in images/design/&lt;project&gt;/01.jpg, 02.jpg and so on. Boards are shown whole, never cropped.
+- A project or a job: copy one tab and its panel in Projects or Experience the same way. A project without pictures is fine; its panel is text only.
+- Research, the audit tool, Bee Lab and Scardi don't have pictures yet. When they do, add a gallery to the entry.
 
 ## Publishing
 
