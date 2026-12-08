@@ -79,8 +79,8 @@ section{padding:96px 0 0}
 /* Opening */
 .open{padding-top:72px}
 .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
-.intro-ph{width:168px;height:168px;border-radius:12px;object-fit:cover;flex:none}
-.open .status{margin:0 0 14px;font-size:14px}
+.intro-ph{display:block;width:132px;height:132px;border-radius:12px;object-fit:cover;margin:0 0 22px}
+.open .status{margin:28px 0 14px;font-size:14px}
 .open .links{margin:0}
 .doing{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
 .doing li{padding:16px 20px 0 0;font-size:15px;line-height:1.5}
@@ -99,7 +99,7 @@ section{padding:96px 0 0}
 .reel figcaption .links{margin:0}
 
 /* About */
-.about{margin-top:56px;padding-top:40px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px}
+.about{margin-top:32px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px}
 .about .lead{font-size:19px;line-height:1.6;color:var(--ink)}
 .about p{color:var(--soft)}
 .about blockquote{margin:0 0 14px;padding-left:16px;border-left:2px solid var(--line-2);color:var(--soft)}
@@ -284,18 +284,9 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 <div class="inner">
 
 <section id="about" class="open" aria-label="About">
-  <div class="intro">
-    <div>
-      <p class="kicker">LLM · Simulation · Design</p>
-      <h1>Jie (Fia) Yin</h1>
-      <!-- TODO: rewrite this line in your own words if you like -->
-      <p class="say">I trained as a landscape architect and now build software and LLM tools that reason about floods. MS in Information Systems at Northeastern, and TA for its graduate LLM course.</p>
-      <p class="status"><i aria-hidden="true"></i>Open to SWE and LLM internships from spring 2027 · San Jose, CA</p>
-      <div class="links"><a class="link" href="mailto:yin.jie1@northeastern.edu">Email</a><a class="link" href="https://github.com/Lunarc-Seattle">GitHub<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://www.linkedin.com/in/jiefiayincodingirl/">LinkedIn<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a></div>
-    </div>
-    <img class="intro-ph" src="images/portrait.jpg" alt="Jie (Fia) Yin" width="800" height="800">
-  </div>
-  <div class="about rv">
+  <p class="kicker">LLM · Simulation · Design</p>
+  <h1>Jie (Fia) Yin</h1>
+  <div class="about">
     <div>
       <p class="lead">I started college at 16 after taking China’s college entrance exam on HARD MODE, then won a FULL scholarship to the University of Florida. Hard mode meant the STEM track, in a province where only about 1 in 25 students gets into a top university.</p>
       <p>I had started elementary school early, so I was almost always the youngest in my class, and I learned to hold my own among people older than me.</p>
@@ -303,16 +294,25 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
       <blockquote>One: a night’s worth of data I was expected to process by hand, so I taught myself Python.</blockquote>
       <blockquote>Two: a 3D design tool that made me build every curve out of math, so I taught myself C#.</blockquote>
       <p>Nobody assigned either one. I just don’t like staying stuck.</p>
+      <p class="status"><i aria-hidden="true"></i>Open to SWE and LLM internships from spring 2027</p>
+      <div class="links"><a class="link" href="mailto:yin.jie1@northeastern.edu">Email</a><a class="link" href="https://github.com/Lunarc-Seattle">GitHub<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://www.linkedin.com/in/jiefiayincodingirl/">LinkedIn<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a></div>
     </div>
     <div>
+      <img class="intro-ph" src="images/portrait.jpg" alt="Jie (Fia) Yin" width="800" height="800">
       <dl class="facts">
         <div><dt>Studying</dt><dd>MS in Information Systems, Northeastern University. GPA 3.98</dd></div>
         <div><dt>Teaching</dt><dd>TA, Advanced Techniques with Large Language Models</dd></div>
         <div><dt>Research</dt><dd>Flood reasoning with <a class="link" href="https://www.linkedin.com/in/brianlai9/">Prof. Brian Lai</a></dd></div>
         <div><dt>Interests</dt><dd>LLM post-training, evaluation and reward design, geospatial reasoning, simulation tools</dd></div>
+        <div><dt>Based in</dt><dd>San Jose, CA</dd></div>
       </dl>
     </div>
   </div>
+  <ul class="doing">
+    <li><i>Researching</i><a href="#research">Whether vision-language models can read terrain for flood risk</a></li>
+    <li><i>Teaching</i><a href="#experience">TA, Advanced Techniques with Large Language Models</a></li>
+    <li><i>Building</i><a href="#projects">Flood simulators and LLM tools, end to end</a></li>
+  </ul>
 </section>
 
 <section id="research" aria-labelledby="research-h">
