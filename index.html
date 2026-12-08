@@ -99,7 +99,7 @@ section{padding:96px 0 0}
 .reel figcaption .links{margin:0}
 
 /* About */
-.about{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px}
+.about{margin-top:56px;padding-top:40px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px}
 .about .lead{font-size:19px;line-height:1.6;color:var(--ink)}
 .about p{color:var(--soft)}
 .about blockquote{margin:0 0 14px;padding-left:16px;border-left:2px solid var(--line-2);color:var(--soft)}
@@ -283,7 +283,7 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 <main id="top">
 <div class="inner">
 
-<section class="open" aria-label="Introduction">
+<section id="about" class="open" aria-label="About">
   <div class="intro">
     <div>
       <p class="kicker">LLM · Simulation · Design</p>
@@ -295,15 +295,6 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
     </div>
     <img class="intro-ph" src="images/portrait.jpg" alt="Jie (Fia) Yin" width="800" height="800">
   </div>
-  <ul class="doing">
-    <li><i>Researching</i><a href="#research">Whether vision-language models can read terrain for flood risk</a></li>
-    <li><i>Teaching</i><a href="#experience">TA, Advanced Techniques with Large Language Models</a></li>
-    <li><i>Building</i><a href="#projects">Flood simulators and LLM tools, end to end</a></li>
-  </ul>
-</section>
-
-<section id="about" aria-labelledby="about-h">
-  <div class="sec-h rv"><i>01</i><h2 id="about-h">About</h2></div>
   <div class="about rv">
     <div>
       <p class="lead">I started college at 16 after taking China’s college entrance exam on HARD MODE, then won a FULL scholarship to the University of Florida. Hard mode meant the STEM track, in a province where only about 1 in 25 students gets into a top university.</p>
@@ -319,7 +310,6 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
         <div><dt>Teaching</dt><dd>TA, Advanced Techniques with Large Language Models</dd></div>
         <div><dt>Research</dt><dd>Flood reasoning with <a class="link" href="https://www.linkedin.com/in/brianlai9/">Prof. Brian Lai</a></dd></div>
         <div><dt>Interests</dt><dd>LLM post-training, evaluation and reward design, geospatial reasoning, simulation tools</dd></div>
-        <div><dt>Based in</dt><dd>San Jose, CA</dd></div>
       </dl>
     </div>
   </div>
