@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noai, noimageai">
 <title>Jie (Fia) Yin</title>
-<meta name="description" content="Jie (Fia) Yin, MS in Information Systems at Northeastern University and TA for its graduate LLM course. A storm surge simulator, a sea level rise pipeline, an AI audit tool and research on flood reasoning.">
+<meta name="description" content="Jie (Fia) Yin, MS in Information Systems at Northeastern University and TA for its graduate LLM course. A sea level rise study of St. Augustine with a live storm surge solver, an AI audit tool and research on flood reasoning.">
 <link rel="canonical" href="https://lunarc-seattle.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lunarc-seattle.github.io/">
 <meta property="og:title" content="Jie (Fia) Yin">
-<meta property="og:description" content="MS in Information Systems at Northeastern University and TA for its graduate LLM course. A storm surge simulator, a sea level rise pipeline, an AI audit tool and research on flood reasoning.">
+<meta property="og:description" content="MS in Information Systems at Northeastern University and TA for its graduate LLM course. A sea level rise study of St. Augustine with a live storm surge solver, an AI audit tool and research on flood reasoning.">
 <meta property="og:image" content="https://lunarc-seattle.github.io/images/og-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
@@ -29,6 +29,7 @@
   --d-today:#7FA0C4; --d-fresh:#C96442; --d-cut:#E6AE97; --d-later:#C9C4B8; --d-dry:#ECE9E1; --d-water:#AFC2D5;
   --serif:"Newsreader",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
+  --back:cubic-bezier(.34,1.56,.64,1);   /* back.out(1.7): one overshoot, then settles. For time-based motion only */
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -44,6 +45,7 @@ a{color:inherit}
 img{max-width:100%;display:block}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.015em;line-height:1.12}
 p{margin:0 0 14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--bg);padding:8px 12px;border:1px solid var(--line-2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ext{width:.7em;height:.7em;margin-left:.3em;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:.02em}
@@ -62,7 +64,7 @@ p{margin:0 0 14px}
 .toc a i{font:normal 10.5px/1 var(--mono);color:var(--muted);transition:color .4s var(--ease)}
 .toc a:hover{color:var(--ink)}
 .toc a.on{color:var(--ink)}.toc a.on i{color:var(--accent)}
-.toc-ink{position:absolute;top:0;height:100%;left:0;width:0;border-radius:999px;background:var(--panel);border:1px solid var(--line);transition:transform .7s var(--ease),width .7s var(--ease),opacity .3s;opacity:0;pointer-events:none}
+.toc-ink{position:absolute;top:0;height:100%;left:0;width:0;border-radius:999px;background:var(--panel);border:1px solid var(--line);transition:transform .65s var(--back),width .65s var(--back),opacity .3s;opacity:0;pointer-events:none}
 .status{color:var(--muted);line-height:1.5;margin:0 0 14px}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
 .theme{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
 
@@ -75,25 +77,22 @@ section{padding:96px 0 0}
 .sec-h p{margin:0 0 0 auto;color:var(--muted);font-size:14px;max-width:380px;text-align:right}
 .kicker{font:normal 12px/1.5 var(--mono);color:var(--muted);letter-spacing:.02em;margin-bottom:8px}
 
-/* Opening */
-.open{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:48px 0 36px;position:relative}
-.hero{will-change:transform,opacity}
-.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.hero-top .kicker{margin:0}
-.open h1{overflow:hidden;padding-bottom:.08em}
-.open h1 span{display:inline-block}
+/* First screen: one paragraph, pinned, lit word by word as you scroll (GSAP ScrollTrigger, scrub) */
+.stage{--sys:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Inter","Segoe UI",Roboto,Arial,sans-serif;position:relative;height:100vh;height:100svh;padding:0;background:var(--bg);display:flex;flex-direction:column}
+.stage-top{display:flex;justify-content:space-between;align-items:center;padding:26px 0 0}
+.stage-me{font:500 17px/1 var(--serif);margin:0}
+.stage-me span{font:normal 11.5px/1 var(--mono);color:var(--muted);margin-left:12px;letter-spacing:.02em}
+.stage-body{flex:1;display:flex;align-items:center}
+/* First screen: two paragraphs, every word starts faint and turns to full ink as you scroll */
+.stage-text{max-width:1100px}
+.stage-text p{margin:0;font:600 clamp(28px,4.1vw,58px)/1.16 var(--sys);letter-spacing:-.022em;color:var(--ink)}
+.stage-text p+p{margin-top:.75em}
+.stage-text .w{opacity:.16;will-change:opacity}
+.stage-cue{padding:0 0 26px;font:normal 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.open{padding-top:96px}
 .intro-ph{display:block;width:132px;height:132px;border-radius:12px;object-fit:cover;margin:0 0 22px}
-.cue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font:normal 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.cue b{display:block;width:1px;height:34px;background:linear-gradient(var(--line-2),transparent);position:relative;overflow:hidden}
-.cue b::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:cue 2.2s var(--ease) infinite}
-@keyframes cue{0%{top:-40%}70%,100%{top:110%}}
-@media (max-height:1000px){.cue{display:none}}
-/* First screen comes in on load: quick start, firm stop */
-.js .hi{opacity:0;transform:translateY(26px);animation:rise 1.1s var(--ease) forwards}
-.js .open h1 span{transform:translateY(105%);animation:up 1.2s var(--ease) .05s forwards}
-@keyframes rise{to{opacity:1;transform:none}}
-@keyframes up{to{transform:none}}
 .open .status{margin:28px 0 14px;font-size:14px}
+.open .about{margin-top:0}
 .open .links{margin:0}
 .doing{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
 .doing li{padding:16px 20px 0 0;font-size:15px;line-height:1.5}
@@ -101,13 +100,16 @@ section{padding:96px 0 0}
 .doing i{display:block;font:normal 12px/1.5 var(--mono);color:var(--muted);margin-bottom:4px}
 .doing a{text-decoration:none;color:var(--ink)}.doing a:hover{color:var(--accent)}
 .r-gal{margin-top:48px}
+.r-gal .g-frame{aspect-ratio:16/9}
 .reel.media{margin-bottom:26px}
 .open h1{font-size:60px;letter-spacing:-.025em}
 .open .say{font-size:20px;line-height:1.55;color:var(--soft);max-width:640px;margin:18px 0 22px}
 .reel{margin:0}
 .reel-box{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0B1A1F}
-.reel-box img{width:100%;height:100%;object-fit:cover}
-.reel-btn{position:absolute;right:12px;bottom:12px;font:500 12px/1 var(--sans);color:#fff;background:rgba(0,0,0,.55);border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
+.reel-box.loop{background:var(--frame)}
+.reel-box img,.reel-box video{width:100%;height:100%;object-fit:cover;display:block}
+.reel-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s var(--ease)}
+.reel-box iframe.ready{opacity:1}
 .reel figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:12px;font-size:14px;color:var(--muted)}
 .reel figcaption .links{margin:0}
 
@@ -125,7 +127,9 @@ section{padding:96px 0 0}
 .research{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
 .research h3{font-size:30px;margin-bottom:10px}
 .research p{color:var(--soft)}
-.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);counter-reset:s}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);counter-reset:s;position:relative}
+.steps-bar{position:absolute;left:-14px;top:0;bottom:0;width:2px;background:var(--line)}
+.steps-bar i{position:absolute;inset:0;background:var(--accent);transform-origin:50% 0;transform:scaleY(0)}
 .steps li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--soft)}
 .steps li:before{counter-increment:s;content:counter(s,decimal-leading-zero);font:normal 11px/2 var(--mono);color:var(--muted)}
 .steps b{color:var(--ink);font-weight:600}
@@ -154,17 +158,17 @@ section{padding:96px 0 0}
 
 /* Tabs: a list on the left, one panel on the right */
 .split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px;align-items:start}
-.list{position:sticky;top:84px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.list{position:sticky;top:84px;isolation:isolate;display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .list-h{font:normal 11px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px}
 .list-h:first-child{margin-top:12px}
 .tab{display:block;text-align:left;font:inherit;color:var(--muted);background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0 12px 14px;cursor:pointer;position:relative;transition:color .2s}
-.tab:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:transparent;transition:background .2s}
 .tab:hover{color:var(--ink)}
-.tab.on{color:var(--ink)}.tab.on:before{background:var(--accent)}
+.tab.on{color:var(--ink)}
+.list-ink{position:absolute;left:0;top:0;width:2px;height:0;background:var(--accent);border-radius:2px;transform-origin:0 0;transition:transform .65s var(--back),height .65s var(--back);pointer-events:none;z-index:1}
 .tab-t{display:block;font-size:15px;font-weight:500;line-height:1.35}
 .tab-s{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
-.panel{animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{animation:fade .7s var(--back)}
+@keyframes fade{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .panel h3{font-size:30px;margin-bottom:6px}
 .panel .org{font-weight:500;margin:0 0 4px}
 .panel .sub{color:var(--muted);font-size:14px}
@@ -179,8 +183,12 @@ section{padding:96px 0 0}
 /* Gallery: every slide uses the same frame */
 .g-frame{position:relative;aspect-ratio:16/10;background:var(--frame);border-radius:10px;overflow:hidden;touch-action:pan-y}
 .gallery.tall .g-frame{aspect-ratio:auto;height:min(68vh,640px)}
-.g-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .4s ease;padding:14px}
-.g-slide.on{opacity:1;z-index:1}
+.g-slide{position:absolute;inset:0;margin:0;padding:14px;visibility:hidden;will-change:transform}
+.g-slide.on,.g-slide.out{visibility:visible}
+.g-slide.on{z-index:1}
+.g-slide.move{transition:transform .8s var(--back)}
+.g-thumb{position:relative}
+.g-prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 .g-slide img{width:100%;height:100%;object-fit:contain}
 .fit-cover .g-slide{padding:0}.fit-cover .g-slide img{object-fit:cover}
 .g-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s}
@@ -224,9 +232,6 @@ section{padding:96px 0 0}
 footer{margin:110px 0 0;border-top:1px solid var(--line)}
 footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:36px;font-size:13px;color:var(--muted)}
 
-/* Reveal on scroll: content is visible without JavaScript */
-.js .rv{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
-.js .rv.in{opacity:1;transform:none}
 
 /* Full size viewer */
 .lb{border:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;background:rgba(10,12,14,.94);color:#fff}
@@ -236,6 +241,8 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 .lb-top a,.lb-top button{color:#fff;background:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
 .lb-img{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:0 20px 20px}
 .lb-img img{max-width:100%;max-height:100%;object-fit:contain}
+.lb[open] .lb-img img{animation:pop .7s var(--back)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 
 /* Narrow screens: lists stack above panels */
 @media (max-width:1080px){
@@ -243,7 +250,7 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
   .toc a i{display:none}
   .inner{padding:0 22px}
   .about,.research,.contact,.split{grid-template-columns:1fr;gap:32px}
-  .list{position:static}
+  .list{position:relative;top:auto}
   .open h1{font-size:44px}
   .intro-ph{width:120px;height:120px}
 }
@@ -289,15 +296,22 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 
 <main id="top">
 <div class="inner">
+<section class="stage" id="stage" aria-label="Introduction">
+  <div class="stage-top"><p class="stage-me">Jie (Fia) Yin<span>LLM · Simulation · Design</span></p><button class="theme" type="button" data-theme-toggle>Dark</button></div>
+  <div class="stage-body">
+    <div class="stage-text" id="stage-text">
+      <p>I started college at 16 after taking China’s college entrance exam on HARD MODE, then won a FULL scholarship to the University of Florida.</p>
+      <p>Hard mode meant the STEM track, in a province where only about 1 in 25 students gets into a top university.</p>
+    </div>
+  </div>
+  <p class="stage-cue" id="stage-cue">Scroll</p>
+</section>
 
 <section id="about" class="open" aria-label="About">
- <div class="hero">
-  <div class="hero-top hi"><p class="kicker">LLM · Simulation · Design</p><button class="theme" type="button" data-theme-toggle>Dark</button></div>
-  <h1><span>Jie (Fia) Yin</span></h1>
-  <div class="about hi" style="animation-delay:.12s">
+  <div class="sec-h"><i>01</i><h2>About</h2></div>
+  <div class="about">
     <div>
-      <p class="lead">I started college at 16 after taking China’s college entrance exam on HARD MODE, then won a FULL scholarship to the University of Florida. Hard mode meant the STEM track, in a province where only about 1 in 25 students gets into a top university.</p>
-      <p>I had started elementary school early, so I was almost always the youngest in my class, and I learned to hold my own among people older than me.</p>
+      <p class="lead">I had started elementary school early, so I was almost always the youngest in my class, and I learned to hold my own among people older than me.</p>
       <p>I switched careers into software, and I blame two things.</p>
       <blockquote>One: a night’s worth of data I was expected to process by hand, so I taught myself Python.</blockquote>
       <blockquote>Two: a 3D design tool that made me build every curve out of math, so I taught myself C#.</blockquote>
@@ -316,20 +330,19 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
       </dl>
     </div>
   </div>
-  <ul class="doing hi" style="animation-delay:.24s">
+  <ul class="doing">
     <li><i>Researching</i><a href="#research">Whether vision-language models can read terrain for flood risk</a></li>
     <li><i>Teaching</i><a href="#experience">TA, Advanced Techniques with Large Language Models</a></li>
     <li><i>Building</i><a href="#projects">Flood simulators and LLM tools, end to end</a></li>
   </ul>
- </div>
-  <a class="cue" href="#research" aria-label="Scroll to Research">Scroll<b></b></a>
+
 </section>
 
 <section id="research" aria-labelledby="research-h">
-  <div class="sec-h rv"><i>02</i><h2 id="research-h">Research</h2><p>With Prof. Brian Lai, Northeastern University</p></div>
-  <div class="research rv">
+  <div class="sec-h"><i>02</i><h2 id="research-h">Research</h2><p>With Prof. Brian Lai, Northeastern University</p></div>
+  <div class="research">
     <div>
-      <p class="kicker">In progress · Python, vision-language models, SFT, GRPO, LoRA</p>
+      <p class="kicker">Python, vision-language models, SFT, GRPO, LoRA</p>
       <h3>Can a model read terrain for flood risk?</h3>
       <p>Models get the site analysis layers a landscape architect works from and decide where water will pond or flood. Each answer is scored against official flood zone maps for sites in Alachua County, Florida.</p>
       <p>A simpler version of this task became Project 3 in INFO 7374, the course I TA. The code and data stay private so the test sites don’t end up in model training data. I’m glad to walk through them.</p>
@@ -349,25 +362,35 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
         <li><span><b>Make the score hard to game.</b> Answering “no flood” every time scored 0.97 on the 37 test sites, higher than both models I tested. I rebuilt the reward around balanced accuracy and required answers to cite terrain evidence.</span><em>done</em></li>
         <li><span><b>Write SFT targets.</b> Reasoning targets for the flood calls, each checked against an atomic rubric.</span><em>done</em></li>
         <li><span><b>Fine-tune with SFT, then GRPO.</b> Qwen3.5-4B with LoRA on 203 sites, split by location so test sites sit at least 3 km from any training site. On 45 held-out sites the reasoning got far more accurate; the flood calls did not.</span><em>done</em></li>
-        <li><span><b>Find out why.</b> Rerun GRPO with every checkpoint scored on validation, and judge trained answers blind to check the reward against expert calls.</span><em class="now">in progress</em></li>
+        <li><span><b>Find out why.</b> Rerun GRPO with every checkpoint scored on validation, and judge trained answers blind to check the reward against expert calls.</span></li>
       </ol>
     </div>
   </div>
-  <div class="r-gal rv"><div class="gallery fit-contain" data-gallery='[&quot;The task: five map layers for a 500 m training site, and FEMA\u2019s answer for each of its 36 cells&quot;, &quot;The failure: the model answers YES where water is mapped, not where the ground floods&quot;, &quot;The score: balanced accuracy agreed with my blind judgments 86% of the time, the earlier reward 50%&quot;, &quot;The training: on 45 held-out sites, reasoning rose from 0.66 to 0.87 while correctness stayed near 0.72&quot;]' aria-label="Research figures" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/research/01-task.jpg" alt="A training site at Kanapaha Prairie: contour, water, soil and aerial maps, and FEMA&#x27;s flood answer for each grid cell" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/research/02-water-cue.jpg" alt="Bar chart: the model said YES for 74% of floodplain cells with mapped water but only 11% without, and 45% of non-floodplain cells with water" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/03-judge-agreement.jpg" alt="Bar chart: balanced accuracy agreed with 19 of 22 blind judgments, the earlier reward with 11 of 22" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/04-held-out-test.jpg" alt="Bar charts of correctness and reasoning for the base, SFT and two GRPO models, and correct water and elevation claims before and after training" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">The task: five map layers for a 500 m training site, and FEMA’s answer for each of its 36 cells</p><span class="g-count">1 / 4</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 4: The task: five map layers for a 500 m training site, and FEMA’s answer for each of its 36 cells"><img src="images/research/01-task.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 4: The failure: the model answers YES where water is mapped, not where the ground floods"><img src="images/research/02-water-cue.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 4: The score: balanced accuracy agreed with my blind judgments 86% of the time, the earlier reward 50%"><img src="images/research/03-judge-agreement.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 4 of 4: The training: on 45 held-out sites, reasoning rose from 0.66 to 0.87 while correctness stayed near 0.72"><img src="images/research/04-held-out-test.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
+  <div class="r-gal"><div class="gallery fit-cover" data-gallery='[&quot;Where the water would go: the question, and the numbers that answer it&quot;, &quot;The task: five maps in, a YES or NO with a reason for each of 36 cells&quot;, &quot;Where models go wrong: they answer YES where water is mapped, not where the ground floods&quot;, &quot;Eight versions of the reward, checked against my blind judgments&quot;, &quot;Training: SFT, two GRPO runs, and the run that collapsed to answering NO&quot;, &quot;Results: gains on validation did not survive the held-out test&quot;, &quot;What training changed: the reasons got more accurate, the decisions did not&quot;, &quot;A direct test: can it read height above drainage? It learned the labels&quot;]' aria-label="Research posters" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/research/01-project.jpg" alt="Title poster over the contour map around Kanapaha Prairie, a training site, with four headline numbers: 203 sites, 49 dry floodplain cells, 4 of 49 found, 0.728 test balanced accuracy" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/research/02-task.jpg" alt="The five input maps of a training site stacked in layers, the answer format, and the reward: 0.9 balanced accuracy plus 0.1 reasoning" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/03-water-not-floodplain.jpg" alt="Four kinds of cell with example aerials from training sites, and the share each model answered YES for each kind on the held-out test" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/04-reward.jpg" alt="Timeline of rubric versions 2.0 to 2.7, and how often each score agreed with 22 blind expert judgments: balanced accuracy 19 of 22, the full 2.6 reward 11 of 22" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/05-training.jpg" alt="Three training curves: SFT loss falling from 0.44 to 0.11, GRPO reward rising from 0.68 to 0.77, and a higher learning rate collapsing to all NO" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/06-results.jpg" alt="Paired differences in balanced accuracy with 95% intervals, and a table of YES rates and scores for the base, SFT and two GRPO models on 45 test sites" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/07-reasons.jpg" alt="Before and after: correct water claims 61% to 100%, correct elevation claims 55% to 83%, balanced accuracy 0.719 to 0.728, and YES rates for each kind of cell" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/08-height-task.jpg" alt="Diagram of height-above-drainage bands, and validation results: after training 98% of high dry cells were called within 5.5 ft" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Where the water would go: the question, and the numbers that answer it</p><span class="g-count">1 / 8</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 8: Where the water would go: the question, and the numbers that answer it"><img src="images/research/01-project.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 8: The task: five maps in, a YES or NO with a reason for each of 36 cells"><img src="images/research/02-task.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 8: Where models go wrong: they answer YES where water is mapped, not where the ground floods"><img src="images/research/03-water-not-floodplain.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 4 of 8: Eight versions of the reward, checked against my blind judgments"><img src="images/research/04-reward.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 5 of 8: Training: SFT, two GRPO runs, and the run that collapsed to answering NO"><img src="images/research/05-training.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 6 of 8: Results: gains on validation did not survive the held-out test"><img src="images/research/06-results.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 7 of 8: What training changed: the reasons got more accurate, the decisions did not"><img src="images/research/07-reasons.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 8 of 8: A direct test: can it read height above drainage? It learned the labels"><img src="images/research/08-height-task.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
 </section>
 
 <section id="projects" aria-labelledby="projects-h">
-  <div class="sec-h rv"><i>03</i><h2 id="projects-h">Projects</h2><p>Built end to end, with code you can read and demos you can run</p></div>
-  <div class="split rv" data-tabs>
+  <div class="sec-h"><i>03</i><h2 id="projects-h">Projects</h2><p>Built end to end, with code you can read and demos you can run</p></div>
+  <div class="split" data-tabs>
     <div class="list" role="tablist" aria-label="Projects">
-      <button class="tab on" role="tab" type="button" id="pt-slr" aria-controls="pp-slr" aria-selected="true"><span class="tab-t">Sea level rise pipeline</span><span class="tab-s">2026 · interactive map</span></button>
-      <button class="tab" role="tab" type="button" id="pt-surge" aria-controls="pp-surge" aria-selected="false" tabindex="-1"><span class="tab-t">Storm surge simulator</span><span class="tab-s">2026 · live demo</span></button>
+      <button class="tab on" role="tab" type="button" id="pt-slr" aria-controls="pp-slr" aria-selected="true"><span class="tab-t">St. Augustine sea level rise</span><span class="tab-s">2026 · pipeline and live simulator</span></button>
       <button class="tab" role="tab" type="button" id="pt-audit" aria-controls="pp-audit" aria-selected="false" tabindex="-1"><span class="tab-t">AI code governance audit tool</span><span class="tab-s">Fall 2026 · team of three</span></button>
       <button class="tab" role="tab" type="button" id="pt-breath" aria-controls="pp-breath" aria-selected="false" tabindex="-1"><span class="tab-t">Breath Training</span><span class="tab-s">2020 design, 2026 build</span></button>
     </div>
     <div>
       <div class="panel" role="tabpanel" id="pp-slr" aria-labelledby="pt-slr">
-        <div class="media">
+        <figure class="reel media">
+          <div class="reel-box loop"><video class="autoloop" src="images/rising-water/old-town-rise.mp4" poster="images/rising-water/old-town-rise.jpg" muted loop playsinline preload="none" aria-label="3D view of the old town of St. Augustine as the sea rises from today to 9 ft, with the share of city land newly under water and each landmark as the water reaches it"></video></div>
+          <figcaption>From today to +9 ft, the old town as the pipeline floods it. Heights and water are exaggerated five times.</figcaption>
+        </figure>
+        <p class="kicker">2026 · Python, GeoPandas, C, WebAssembly, three.js, pytest, GitHub Actions</p>
+        <h3>St. Augustine sea level rise</h3>
+        <p class="lede">How much of St. Augustine, Florida, floods at 1 to 9 ft of sea level rise, and who and what the water reaches. A reproducible Python pipeline makes the maps, and an interactive page built on them runs a storm surge solver live in the browser.</p>
+        <p>It started as my University of Florida design study. One command sets up a pinned environment, caches NOAA, Census and OpenStreetMap data and runs five scenarios, reading only the area around the city out of NOAA’s zipped 1.1 GB GeoPackage. A new scenario is one YAML entry, and pytest regression tests run in CI.</p>
+        <div class="nums"><span><b>69.4%</b>land under at 9 ft</span><span><b>7 of 70</b>historic sites at 3 ft</span><span><b>22 of 31</b>parks at 3 ft</span></div>
+        <div class="links"><a class="link" href="https://lunarc-seattle.github.io/st-augustine-slr/">Interactive page<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://github.com/Lunarc-Seattle/st-augustine-slr">Code<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="pdf/fig1_inundation_small_multiples.pdf">Maps (PDF)</a><a class="link" href="pdf/fig3_sites_at_risk_3ft.pdf">Sites at risk (PDF)</a></div>
+        <p class="sub-h" style="margin-top:40px">Set the sea level yourself</p>
+        <div class="media" style="margin-top:14px">
           <div class="seamap" id="seamap">
             <div class="sm-l"><canvas id="dotmap" role="img" aria-label="Dot map of St. Augustine, Florida. Each dot is a patch of the city, coloured by the sea level at which it first floods, from the five scenarios in my sea level rise pipeline."></canvas></div>
             <div class="sm-r">
@@ -386,32 +409,19 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
             </div>
           </div>
         </div>
-        <p class="kicker">2026 · Python, GeoPandas, Make, pytest, GitHub Actions</p>
-        <h3>Sea level rise pipeline</h3>
-        <p class="lede">A reproducible Python pipeline that maps which parts of St. Augustine flood at 1 to 9 ft of sea level rise, and which historic sites and parks they reach. The map above is its output: move the slider.</p>
-        <p>It started as my University of Florida design study. One command sets up a pinned environment, caches NOAA, Census and OpenStreetMap data and runs five scenarios, reading only the area around the city out of NOAA’s zipped 1.1 GB GeoPackage. A new scenario is one YAML entry, and pytest regression tests run in CI.</p>
-        <div class="nums"><span><b>69.4%</b>land under at 9 ft</span><span><b>7 of 70</b>historic sites at 3 ft</span><span><b>22 of 31</b>parks at 3 ft</span></div>
-        <!-- TODO: replace with the pipeline repository if it lives somewhere else -->
-        <div class="links"><a class="link" href="https://github.com/Lunarc-Seattle/st-augustine-slr">Code<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="pdf/fig1_inundation_small_multiples.pdf">Maps (PDF)</a><a class="link" href="pdf/fig3_sites_at_risk_3ft.pdf">Sites at risk (PDF)</a></div>
-        <p class="sub-h" style="margin-top:36px">The pipeline’s figures</p>
-        <div style="margin-top:14px"><div class="gallery fit-contain" data-gallery='[&quot;Land newly inundated at 1, 3, 5, 7 and 9 ft&quot;, &quot;Share of city land lost at each level&quot;, &quot;Historic sites and parks touched at 3 ft&quot;]' aria-label="Sea level rise pipeline figures" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/fig1_inundation_small_multiples.jpg" alt="Maps of St. Augustine inundated at 1, 3, 5, 7 and 9 ft of sea level rise" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/fig2_land_loss_by_level.jpg" alt="Bar chart of land lost at each level of sea level rise" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="Map of historic sites and parks touched by inundated land at 3 ft" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Land newly inundated at 1, 3, 5, 7 and 9 ft</p><span class="g-count">1 / 3</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 3: Land newly inundated at 1, 3, 5, 7 and 9 ft"><img src="images/fig1_inundation_small_multiples.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 3: Share of city land lost at each level"><img src="images/fig2_land_loss_by_level.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 3: Historic sites and parks touched at 3 ft"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
-      </div>
-      <div class="panel" role="tabpanel" id="pp-surge" aria-labelledby="pt-surge" hidden>
-      <figure class="reel media">
-        <div class="reel-box">
-          <img id="reel" src="images/simulator-reel.webp" loading="lazy" data-still="images/simulator-poster.jpg" alt="Screen recording of my St. Augustine storm surge simulator: the sea level slider, the live solver panel and the 2.5D old town view." width="1024" height="576">
-          <button class="reel-btn" type="button" id="reel-btn">Pause</button>
-        </div>
-        <figcaption>Recorded from the live site</figcaption>
-      </figure>
-        <p class="kicker">2026 · C, WebAssembly, JavaScript</p>
-        <h3>St. Augustine storm surge simulator</h3>
-        <p class="lede">A browser simulator that pushes a storm surge across St. Augustine, Florida, step by step, written twice so each version checks the other.</p>
-        <p>One version is C compiled to WebAssembly and the other is JavaScript, both stepping the same storm on the same memory. They agree to within a few micrometers of water depth, and water is conserved to a few parts in a billion.</p>
-        <div class="nums"><span><b>0.7 ms</b>per C step</span><span><b>2.2 ms</b>per JavaScript step</span><span><b>91%</b>of cells match NOAA</span></div>
-        <p style="margin-top:16px">One finding stayed with me: at +3 ft of sea level rise, 2,300 people keep a dry home and still lose every road out of the city.</p>
-        <!-- TODO: check that this is the right repository -->
-        <div class="links"><a class="link" href="https://lunarc-seattle.github.io/st-augustine-slr/">Try it<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://www.youtube.com/watch?v=4m1kwwIBOgk">70 second walkthrough<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://github.com/Lunarc-Seattle/st-augustine-slr">Code<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a></div>
+        <p class="sub-h" style="margin-top:40px">What it found</p>
+        <p style="margin-top:10px">At +3 ft, 2,300 people keep a dry home and still lose every road out of the city.</p>
+        <div style="margin-top:14px"><div class="gallery tall fit-contain" data-gallery='[&quot;Roads: at +4 ft, 2,830 residents\u2019 homes flood and 5,110 more stay dry but can no longer drive out&quot;, &quot;Land newly inundated at 1, 3, 5, 7 and 9 ft&quot;, &quot;Share of city land lost at each level&quot;, &quot;Historic sites and parks touched at 3 ft&quot;, &quot;For scale: Hurricane Matthew passed 63 km away in 2016 and pushed water 4.1 ft above high tide nearby&quot;]' aria-label="Sea level rise pipeline results" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/rising-water/roads-cut-off.jpg" alt="Road network map of St. Augustine at 4 ft of sea level rise, with flooded homes in blue and dry but cut-off residents in orange, a bar chart for every level and the single roads that strand the most people" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/fig1_inundation_small_multiples.jpg" alt="Maps of St. Augustine inundated at 1, 3, 5, 7 and 9 ft of sea level rise" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/fig2_land_loss_by_level.jpg" alt="Bar chart of land lost at each level of sea level rise" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="Map of historic sites and parks touched by inundated land at 3 ft" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/rising-water/record-matthew.jpg" alt="Map of Hurricane Matthew&#x27;s track passing 63 km from St. Augustine, with 4.1 ft of water at Fernandina Beach" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Roads: at +4 ft, 2,830 residents’ homes flood and 5,110 more stay dry but can no longer drive out</p><span class="g-count">1 / 5</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 5: Roads: at +4 ft, 2,830 residents’ homes flood and 5,110 more stay dry but can no longer drive out"><img src="images/rising-water/roads-cut-off.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 5: Land newly inundated at 1, 3, 5, 7 and 9 ft"><img src="images/fig1_inundation_small_multiples.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 5: Share of city land lost at each level"><img src="images/fig2_land_loss_by_level.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 4 of 5: Historic sites and parks touched at 3 ft"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 5 of 5: For scale: Hurricane Matthew passed 63 km away in 2016 and pushed water 4.1 ft above high tide nearby"><img src="images/rising-water/record-matthew.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
+        <p class="sub-h" style="margin-top:48px">The storm surge solver</p>
+        <figure class="reel" style="margin-top:14px">
+          <div class="reel-box yt" data-yt="4m1kwwIBOgk" data-title="Rising Water: storm surge simulator walkthrough">
+            <img src="images/simulator-reel.webp" loading="lazy" alt="Screen recording of my St. Augustine storm surge simulator: the sea level slider, the live solver panel and the 2.5D old town view." width="1024" height="576">
+          </div>
+          <figcaption>70 second walkthrough. It starts muted when it comes into view; turn on sound in the player.</figcaption>
+        </figure>
+        <p style="margin-top:22px">The solver pushes a storm surge across the city’s 10 m grid step by step, written twice so each version checks the other: C compiled to WebAssembly, and JavaScript, stepping the same storm on the same memory. They agree to within a few micrometers of water depth, and water is conserved to a few parts in a billion.</p>
+        <div class="nums"><span><b>0.7 ms</b>per C step</span><span><b>2.2 ms</b>per JavaScript step</span><span><b>91%</b>of flooded cells match NOAA</span></div>
+        <div style="margin-top:22px"><div class="gallery tall fit-contain" data-gallery='[&quot;A +4 ft storm surge at 0:30, 1:15 and 3:00 of storm time&quot;, &quot;When the water arrives: each cell coloured by first wet time, with the solver\u2019s live readouts&quot;, &quot;One storm, two engines, checked at every step&quot;]' aria-label="Storm surge simulator" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/rising-water/surge-steps.jpg" alt="Three frames of a storm surge spreading across St. Augustine at 0:30, 1:15 and 3:00 of storm time" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/rising-water/solver-arrival.jpg" alt="The simulator showing first water arrival time across the city, a flood-over-time chart, engine timings and a 91.1% match with NOAA" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/rising-water/workbench.jpg" alt="The simulator&#x27;s workbench with numbered notes: the storm stepped live, C and JavaScript engines on the same memory, and the checks against physics and NOAA" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">A +4 ft storm surge at 0:30, 1:15 and 3:00 of storm time</p><span class="g-count">1 / 3</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 3: A +4 ft storm surge at 0:30, 1:15 and 3:00 of storm time"><img src="images/rising-water/surge-steps.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 3: When the water arrives: each cell coloured by first wet time, with the solver’s live readouts"><img src="images/rising-water/solver-arrival.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 3: One storm, two engines, checked at every step"><img src="images/rising-water/workbench.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
       </div>
       <div class="panel" role="tabpanel" id="pp-audit" aria-labelledby="pt-audit" hidden>
         <!-- TODO: add a real screenshot of the tool at images/audit-tool.jpg and a demo video link after the final presentation -->
@@ -437,28 +447,28 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 </section>
 
 <section id="experience" aria-labelledby="experience-h">
-  <div class="sec-h rv"><i>04</i><h2 id="experience-h">Experience</h2><p>Work and education</p></div>
+  <div class="sec-h"><i>04</i><h2 id="experience-h">Experience</h2><p>Work and education</p></div>
   <!-- TODO: degree names must match your official records word for word -->
-  <div class="split rv" data-tabs>
+  <div class="split" data-tabs>
     <div class="list" role="tablist" aria-label="Experience and education"><p class="list-h">Work</p><button class="tab on" role="tab" type="button" id="xt-ta" aria-controls="xp-ta" aria-selected="true" tabindex="0"><span class="tab-t">Teaching Assistant</span><span class="tab-s">Northeastern University</span></button><button class="tab" role="tab" type="button" id="xt-sofcloud" aria-controls="xp-sofcloud" aria-selected="false" tabindex="-1"><span class="tab-t">Software Engineer Intern</span><span class="tab-s">SofCloud Technology Co., Ltd.</span></button><button class="tab" role="tab" type="button" id="xt-mcc" aria-controls="xp-mcc" aria-selected="false" tabindex="-1"><span class="tab-t">Landscape Design Intern</span><span class="tab-s">MCC Huatian Engineering &amp; Technology Corporation</span></button><button class="tab" role="tab" type="button" id="xt-ambassador" aria-controls="xp-ambassador" aria-selected="false" tabindex="-1"><span class="tab-t">Graduate Student Ambassador</span><span class="tab-s">Northeastern University</span></button><button class="tab" role="tab" type="button" id="xt-sofoju" aria-controls="xp-sofoju" aria-selected="false" tabindex="-1"><span class="tab-t">Full-Stack Developer Intern</span><span class="tab-s">SofoJu Technology Co., Ltd.</span></button><button class="tab" role="tab" type="button" id="xt-uf-intern" aria-controls="xp-uf-intern" aria-selected="false" tabindex="-1"><span class="tab-t">Landscape Design Intern</span><span class="tab-s">University of Florida</span></button><p class="list-h">Education</p><button class="tab" role="tab" type="button" id="xt-neu" aria-controls="xp-neu" aria-selected="false" tabindex="-1"><span class="tab-t">Northeastern University</span><span class="tab-s">Master of Science in Information Systems</span></button><button class="tab" role="tab" type="button" id="xt-uf" aria-controls="xp-uf" aria-selected="false" tabindex="-1"><span class="tab-t">University of Florida</span><span class="tab-s">Undergraduate exchange year in landscape architecture</span></button></div>
     <div><div class="panel" role="tabpanel" id="xp-ta" aria-labelledby="xt-ta"><p class="kicker">Jan 2026 – present · San Jose, CA</p><h3>Teaching Assistant</h3><p class="org">Northeastern University</p><p class="sub">Advanced Techniques with Large Language Models (INFO 7374)</p><p>Debug students’ Python training configs, data formats and retrieval pipelines across five project assignments (SFT, DPO, GRPO, RAG and agents), in office hours and one-on-one sessions.</p><ul class=bul><li>Run each revised assignment myself before release, and proposed a midpoint check that the professor adopted.</li><li>Mentor incoming TAs at the Silicon Valley campus as a TA peer mentor.</li></ul></div><div class="panel" role="tabpanel" id="xp-sofcloud" aria-labelledby="xt-sofcloud" hidden><p class="kicker">Aug 2025 – Dec 2025 · Nanjing, China</p><h3>Software Engineer Intern</h3><p class="org">SofCloud Technology Co., Ltd.</p><p class="sub">Cloud and web platform</p><p>Built polygon and polyline editing tools for an internal HD map annotation platform in React, TypeScript and WebGL, with vertex editing, snapping and undo/redo.</p><ul class=bul><li>Implemented REST APIs on PostGIS for map uploads and bounding box queries, including a Python import step that checks and reprojects Shapefile and GeoJSON files, with unit and integration tests in CI.</li></ul></div><div class="panel" role="tabpanel" id="xp-mcc" aria-labelledby="xt-mcc" hidden><p class="kicker">Feb 2025 – May 2025 · China</p><h3>Landscape Design Intern</h3><p class="org">MCC Huatian Engineering &amp; Technology Corporation</p><p class="sub">Landscape design and GIS research</p><p>Shared my St. Augustine, Florida sea level rise study (inundation maps from 1 to 9 ft, land lost at each level, historic houses and parks at risk) with the design team as an example of how flooding is mapped and projected in the US, while the institute reassessed flood risk for a Yangtze riverside wetland park it had designed.</p></div><div class="panel" role="tabpanel" id="xp-ambassador" aria-labelledby="xt-ambassador" hidden><p class="kicker">Feb 2023 – Aug 2024 · San Jose, CA</p><h3>Graduate Student Ambassador</h3><p class="org">Northeastern University</p><p class="sub">Student Services, part-time</p><p>Owned events from start to finish with Global Learning Support and the Dean’s Office, reaching more than half of the campus’s students.</p><ul class=bul><li>Led weekly check-ins with the ambassador team and served as the students’ liaison to school staff.</li></ul></div><div class="panel" role="tabpanel" id="xp-sofoju" aria-labelledby="xt-sofoju" hidden><p class="kicker">Aug 2022 – Dec 2022 · Nanjing, China</p><h3>Full-Stack Developer Intern</h3><p class="org">SofoJu Technology Co., Ltd.</p><p class="sub">Ingenius User Menu Management System</p><p>Built user, role, menu and permission management with role-based access control in a Spring Boot (Java) internal cloud platform, including tree-structured menus with cascade updates.</p><ul class=bul><li>Supported production debugging and on-call work.</li></ul></div><div class="panel" role="tabpanel" id="xp-uf-intern" aria-labelledby="xt-uf-intern" hidden><p class="kicker">Sep 2018 – Dec 2018 · Gainesville, FL</p><h3>Landscape Design Intern</h3><p class="org">University of Florida</p><p class="sub">Landscape design and visual presentation</p><p>Developed client-facing design proposals from user requirements and site research, turning findings into visual plans for review, including the UF Bee Lab Entrance Garden and the Scardi Family Garden.</p></div><div class="panel" role="tabpanel" id="xp-neu" aria-labelledby="xt-neu" hidden><p class="kicker">Jan 2023 – May 2028 (expected) · San Jose, CA</p><h3>Master of Science in Information Systems</h3><p class="org">Northeastern University</p><p class="sub">College of Engineering</p><p>GPA 3.98. Professional Development Award, 2023 and 2025.</p><ul class=bul><li>Courses: Program Structure and Algorithms, Application Engineering and Development, Web Design and User Experience Engineering, Web Development Tools and Methods, Building AI Applications.</li><li>TA for Advanced Techniques with Large Language Models.</li></ul></div><div class="panel" role="tabpanel" id="xp-uf" aria-labelledby="xt-uf" hidden><p class="kicker">Aug 2018 – Jul 2019 · Gainesville, FL</p><h3>Undergraduate exchange year in landscape architecture</h3><p class="org">University of Florida</p><p class="sub">Fully funded</p><p>One of eight undergraduates selected university-wide for this exchange. Took graduate courses and earned A grades in all courses.</p></div></div>
   </div>
-  <p class="sub-h rv">Skills</p>
-  <dl class="skills rv"><div><dt>AI and LLMs</dt><dd>PyTorch, Hugging Face Transformers, PEFT (LoRA), SFT, GRPO, vision-language models, RAG (BM25, MiniLM), LangGraph, ReAct, MCP, LLM evaluation, reward design</dd></div><div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, Java, C, C# (Rhino), SQL, Bash</dd></div><div><dt>Web and backend</dt><dd>React, Tailwind CSS, Canvas, WebGL, WebAssembly, Web Audio, Web Bluetooth, Node.js (Express), Spring Boot, REST APIs, PostgreSQL and PostGIS</dd></div><div><dt>Data and GIS</dt><dd>GeoPandas, NumPy, PostGIS, Shapefile and GeoJSON, NOAA, Census and OpenStreetMap data</dd></div><div><dt>Testing and tools</dt><dd>pytest, unit and integration tests, GitHub Actions CI/CD, Git, Docker, Make, Linux, Claude Code</dd></div><div><dt>Design</dt><dd>User research, journey maps, wireframing, Adobe XD, Illustrator, Rhino</dd></div></dl>
+  <p class="sub-h">Skills</p>
+  <dl class="skills"><div><dt>AI and LLMs</dt><dd>PyTorch, Hugging Face Transformers, PEFT (LoRA), SFT, GRPO, vision-language models, RAG (BM25, MiniLM), LangGraph, ReAct, MCP, LLM evaluation, reward design</dd></div><div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, Java, C, C# (Rhino), SQL, Bash</dd></div><div><dt>Web and backend</dt><dd>React, Tailwind CSS, Canvas, WebGL, WebAssembly, Web Audio, Web Bluetooth, Node.js (Express), Spring Boot, REST APIs, PostgreSQL and PostGIS</dd></div><div><dt>Data and GIS</dt><dd>GeoPandas, NumPy, PostGIS, Shapefile and GeoJSON, NOAA, Census and OpenStreetMap data</dd></div><div><dt>Testing and tools</dt><dd>pytest, unit and integration tests, GitHub Actions CI/CD, Git, Docker, Make, Linux, Claude Code</dd></div><div><dt>Design</dt><dd>User research, journey maps, wireframing, Adobe XD, Illustrator, Rhino</dd></div></dl>
 </section>
 
 <section id="design" aria-labelledby="design-h">
-  <div class="sec-h rv"><i>05</i><h2 id="design-h">Design work</h2><p>Landscape and urban design. Most of it is in Florida, where I first wrote code to automate flood analysis.</p></div>
+  <div class="sec-h"><i>05</i><h2 id="design-h">Design work</h2><p>Landscape and urban design. Most of it is in Florida, where I first wrote code to automate flood analysis.</p></div>
   <!-- Boards live in images/design/, one folder per project. Add a project here with its own tab and panel. -->
-  <div class="split rv" data-tabs>
+  <div class="split" data-tabs>
     <div class="list" role="tablist" aria-label="Design projects"><button class="tab on" role="tab" type="button" id="dt-sri-lanka" aria-controls="dp-sri-lanka" aria-selected="true" tabindex="0"><span class="tab-t">Mangrove Nourishment</span><span class="tab-s">Unawatuna, Sri Lanka · IFLA AAPME 2022 entry</span></button><button class="tab" role="tab" type="button" id="dt-debary" aria-controls="dp-debary" aria-selected="false" tabindex="-1"><span class="tab-t">DeBary Agrihood</span><span class="tab-s">Capstone design · DeBary, Florida · 2020</span></button><button class="tab" role="tab" type="button" id="dt-nanjing" aria-controls="dp-nanjing" aria-selected="false" tabindex="-1"><span class="tab-t">Intelligent Dynamic</span><span class="tab-s">Adaptive urban park · Nanjing, China</span></button><button class="tab" role="tab" type="button" id="dt-st-augustine" aria-controls="dp-st-augustine" aria-selected="false" tabindex="-1"><span class="tab-t">Flood and coastline urban design</span><span class="tab-s">St. Augustine, Florida</span></button></div>
     <div><div class="panel" role="tabpanel" id="dp-sri-lanka" aria-labelledby="dt-sri-lanka"><div class="gallery tall fit-contain" data-gallery='[&quot;Site, surf and coral analysis, and the restoration steps&quot;, &quot;Master plan, breakwater, coral and mangrove structures&quot;]' aria-label="Mangrove Nourishment" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/design/sri-lanka/01.jpg" alt="Mangrove Nourishment: Site, surf and coral analysis, and the restoration steps" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/design/sri-lanka/02.jpg" alt="Mangrove Nourishment: Master plan, breakwater, coral and mangrove structures" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Site, surf and coral analysis, and the restoration steps</p><span class="g-count">1 / 2</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 2: Site, surf and coral analysis, and the restoration steps"><img src="images/design/sri-lanka/01.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 2: Master plan, breakwater, coral and mangrove structures"><img src="images/design/sri-lanka/02.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div><div class="panel" role="tabpanel" id="dp-debary" aria-labelledby="dt-debary" hidden><div class="gallery tall fit-contain" data-gallery='[&quot;Site analysis&quot;, &quot;Master plan, zoning and road sections&quot;, &quot;Community plaza and the nature based recreation area&quot;]' aria-label="DeBary Agrihood" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/design/debary/01.jpg" alt="DeBary Agrihood: Site analysis" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/design/debary/02.jpg" alt="DeBary Agrihood: Master plan, zoning and road sections" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/design/debary/03.jpg" alt="DeBary Agrihood: Community plaza and the nature based recreation area" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Site analysis</p><span class="g-count">1 / 3</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 3: Site analysis"><img src="images/design/debary/01.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 3: Master plan, zoning and road sections"><img src="images/design/debary/02.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 3: Community plaza and the nature based recreation area"><img src="images/design/debary/03.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div><div class="panel" role="tabpanel" id="dp-nanjing" aria-labelledby="dt-nanjing" hidden><div class="gallery tall fit-contain" data-gallery='[&quot;Concept&quot;, &quot;Site analysis&quot;, &quot;Creating changing space&quot;, &quot;Master plan&quot;, &quot;Program areas and the booking app&quot;]' aria-label="Intelligent Dynamic" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/design/nanjing/01.jpg" alt="Intelligent Dynamic: Concept" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/design/nanjing/02.jpg" alt="Intelligent Dynamic: Site analysis" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/design/nanjing/03.jpg" alt="Intelligent Dynamic: Creating changing space" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/design/nanjing/04.jpg" alt="Intelligent Dynamic: Master plan" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/design/nanjing/05.jpg" alt="Intelligent Dynamic: Program areas and the booking app" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Concept</p><span class="g-count">1 / 5</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 5: Concept"><img src="images/design/nanjing/01.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 5: Site analysis"><img src="images/design/nanjing/02.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 5: Creating changing space"><img src="images/design/nanjing/03.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 4 of 5: Master plan"><img src="images/design/nanjing/04.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 5 of 5: Program areas and the booking app"><img src="images/design/nanjing/05.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div><div class="panel" role="tabpanel" id="dp-st-augustine" aria-labelledby="dt-st-augustine" hidden><div class="gallery tall fit-contain" data-gallery='[&quot;Adaptation strategies for a rising sea&quot;]' aria-label="Flood and coastline urban design" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/design/st-augustine/01.jpg" alt="Flood and coastline urban design: Adaptation strategies for a rising sea" loading="eager" decoding="async"></figure><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Adaptation strategies for a rising sea</p><span class="g-count"></span></div></div></div></div>
   </div>
 </section>
 
 <section id="contact" aria-labelledby="contact-h">
-  <div class="sec-h rv"><i>06</i><h2 id="contact-h">Recognition and contact</h2></div>
-  <div class="contact rv">
+  <div class="sec-h"><i>06</i><h2 id="contact-h">Recognition and contact</h2></div>
+  <div class="contact">
     <ul class="honors">
       <li><span>2026</span><span>Student speaker at The Evolution of SEIS: From Growth to Impact, Northeastern’s celebration of the program’s 29th anniversary, as one of two students representing the Silicon Valley campus. Also featured in the Student Voice video.</span></li>
       <li><span>2026</span><span>Hosted the SEIS Instagram account for a day on campus.</span></li>
@@ -474,7 +484,7 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 </section>
 
 </div>
-<footer><div class="inner"><span>Jie (Fia) Yin · San Jose, CA</span><span>Last updated December 2026</span></div></footer>
+<footer><div class="inner"><span>Jie (Fia) Yin · San Jose, CA</span></div></footer>
 </main>
 
 <dialog class="lb" id="lb" aria-label="Full size image">
@@ -484,6 +494,8 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
   </div>
 </dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
 var DOTGRID = {"cols":143,"rows":232,"spacing":5.0,"w":718,"h":1005,"rows_data":["...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","...................................................t...........................................................................................","..................................................ttt..........................................................................................","................................................wwttt..........................................................................................","..............................................twwwtttt.........................................................................................","............................................ttwwwttttt.........................................................................................","...........................................tttttwttttt.........................................................................................","........................................ttttttttwttttw.........................................................................................",".......................................ttttttttttttwttw........................................................................................","....................................tttttttttttttttwtwt........................................................................................","..................................ttttttttttttttttttwwt........................................................................................","................................ttttttttttttttttttttttt........................................................................................","...............................Attttttttttttttttttttttt........................................................................................","............................tLLGAtttttttttttttttttttttt........................................................................................","............................LPLLGAtttttttttttttttttttttt.......................................................................................","...........................ULLLLAtttAtttttttttttttttttt........................................................................................","............................PLLLLtttttAttttttttttttttttt.......................................................................................","...........................tPPLLAAAtttttttttttttttttttt........................................................................................","............................wLPPLAGttttttttttttwttttGttt.......................................................................................","...........................PPHPLAAGAttttttttttwwtttttttt.......................................................................................","............................PPHPLGGGtttttttttttwttttwttt.......................................................................................","............................PPHPLGPGttttttttttwttttAtttt.......................................................................................",".............................PPLLLGLGAtttttttttttttAAtttt......................................................................................","...........................PPPPPLPLLGAttttttttttttAGtttt.......................................................................................","..........................PPPPPPPLHPLGAtttttttttttttGtttt......................................................................................",".......................tLPPPMMPPPLHLLAttttttttttttttGttt.......................................................................................","....................t.tLLPPMPMMPPPPPwPGttttttttttwtttGttt......................................................................................","...................SPPPPPPMPMMMPPLPPLPGttttttttttwtttGAt.......................................................................................","...................UUPPPPPPMPPPPLGBLPPwGtttttttwwtwttAGtt......................................................................................","...................PPPPPPPPMPPILGBGLDPPttttttwwtttwttGGt.......................................................................................","....................PPPIPPMPPPIPPGBLPwPLtttttttwttwtttAGt......................................................................................","...................tMPPIPMMPMPPGAGGPMMtttttttttttttwwtGt.......................................................................................","....................tMPPIPPPPPPGGALGPPPGGttttttttttttwttt......................................................................................","....................tMPPIPPPLGGPLAPPPtwPPttttttttttttwGt.......................................................................................",".....................SPPPISPLLGPPGALPMtPLPttttttttttttwtw......................................................................................","....................tPPPPIPPPGHPPGAPPPtPPGAttttttttwwwtwt......................................................................................",".....................tPMPPIMPPGHLLALPPPwPPGtttttttwtwttwtt.....................................................................................",".....................tPMPPIIPPGPPAtPPPtwPPAttttttwttttttt......................................................................................","......................PPMPPIIPLGPPAtPPPtwPLtttttttwtttwttt.....................................................................................","......................PPMSSIPMPPLGALPPPwPPAttttttwtttwtttt.....................................................................................",".......................PPPPPPPPISPGtGDPPwPLAttttttwwwttttt.....................................................................................","......................MPPPPPMPMISPtAPDPtAPAttttttttttttttt.....................................................................................",".......................PPPPPMPPMPPPtALPPGAAtttttttttttttttw....................................................................................","......................PPPPPPPPPPPPLtAPMPGttttttttttttttttw.....................................................................................",".......................MPPPPMPPMIPPLtLSMPAtttttttttttttttwt....................................................................................","......................tMPPPMMPPPPPPtwLPPLtttttttttttttwwwtt....................................................................................",".......................PMPPPwMPPPPPPwwPPMPAtAttttttttwwtttt....................................................................................",".......................PSPPPMMPPDDPPwAPMPGAtttttttttwtttttt....................................................................................",".......................PPSPPPPMPPPPSwwwPPLGAtttwttttwwtttttt...................................................................................",".......................PSSPPPMPPSSSLLwwPLGAtttttttttwwwtttt....................................................................................","........................SSSPPPPPPPPSPtwwwGAAttttttttttwwwttt...................................................................................",".......................tSSPPPPPSSPP..GwwtGAttttttttttttwwttt...................................................................................","........................tSSPPPPPSSSS..wwwLAtttttttttttttwtttt..................................................................................","........................tSSPPPPSSSP..twwwwttttttttttttttwtttt..................................................................................","....................ttttttSSPPPwSSPP..PtwwwwwttttwttttwwU......................................................................................","..............tPPAwALSSSSSSSPP.PPP.PPPLtwwwwwwwwwwwww..........................................................................................","........tPSPPwwPPLwwACCPSSSSSSP.ttPPPPPAtLLwwwwwwwtttw.........................................................................................","......tLLPPPPwwPPwwwAwCPSSSSSSSSSSPLPPLGtGGAwwwwwtttww.........................................................................................",".......tGGwGLPwPPAwwwwLLPSSSSSSSSSSPLPPPttAAwwwwwttttww........................................................................................","......twwtwGGPPPLAwwtGCHPSSSUSSSSSPLLPGGGAAAAwwwttttttw........................................................................................",".....LLwwPGPwtPPPPAtwwwHCSSUSSSQQSSPLLGGGAAAAtwwtttttttt.......................................................................................",".....PUUSSLGttPPPPSAAwwCCPSUSSSSQSPPLGGGAAAtttwttttttwt........................................................................................",".....UUUUSPSwwwLGPPwAAwGHCPSSSSQSQSPLLGGGAAttttttttttttt.......................................................................................",".....UUUSUSLtwGGGwtAAAwwGLSSSSSQSSSLLGAAAttttttttttttttt.......................................................................................",".....wwwQSQSLGtwAttAAAAwwLLSSSSSQSSPLGGAAAtttAtwttttttttt......................................................................................","...........PLGAAAAAAAAAwLLLSSSSSSSSSLGGGAtttwtwwttttttttt......................................................................................","............PLttAAAAAwAwwLGPPSSSQSSSPLPPAAttttttttttttttt......................................................................................","...........tLLAAAAAAAw..GGLLPSSSSSSSPPPLAttttwttttttttttt......................................................................................","............SPHAAAAAA....wGGPPHPSSSSPPPPLttttttttwtttttttt.....................................................................................","...........wPLHGAAA.....twGCPCCPSSSSPPPLPLAttttwwttttttttt.....................................................................................","............SPHHtAA......twGCCCLLPUPPPPPPPPAAtAttwttttttttt....................................................................................","...........wPLHCt........wwGGLLLLwPPPPttPPLLGAAttwttttttttt....................................................................................","............PPHHC.........AwwAGLLLPPPPPLPPLHLGAtttwtttttttt....................................................................................","...........wPLHHH.........AAwwGGLMPPPPLLPPLLPwtttttttttttAt....................................................................................","...........................AwwtAGLPPSSPLPwAAPPtttttttttttttA...................................................................................","...........................AAwttGLPPSPLLPtAAPttttGtttttttttA...................................................................................","...........................twAwAtGLPPPPGGGttttttAGGtttttttAAt..................................................................................","...........................AAAwwtAPPPPPGGAAttAAALLGttttttAtA...................................................................................","............................tAAwwwtPPPLLGLGGAGLAGGGGttttttttA..................................................................................","............................AAtAwwPPPPLLGGGAtGGGGLLLttttAtttt..................................................................................",".............................wtAAAwPPPPPLGGGGGGGGGLGGAAtttAttt.................................................................................","............................twtAAAwPPPPPLLLLGGGGLGGLGGtttttttt.................................................................................",".............................twAwAAPPPPPPLLLLLLPLLLGGGttttttttA................................................................................",".............................wwwwwGPMPPPLLLLLLLLLLLLGAtttttttt.................................................................................","..............................wwwwAPPMPMPLLLLLLPLLLGGAttttttttt................................................................................",".............................wwwwwGPPPMPPPPLLLLLPLLLGAttttttttt................................................................................","..............................wwwwwLPPPPMPLLLLLPPLLLGAGttttttttt...............................................................................",".............................twwwwASPPPPMPLPLLLPPLLGGGGttttttttt...............................................................................","..............................wwwSSPPSSPMMLLPLPPPLLLLGGGwttttttw...............................................................................","..............................LwwwwtPSPPMMPLLLLPPLLLLLwLPwwwwwww....t..........................................................................",".............................LAwwwwwAPPPPMMLPLLPPLLLLLwwPPLLLwwww....t.........................................................................",".............................LwwwwwwwPPPMMPPLHLPPLLLwwwPPLLLwwwww...t..........................................................................",".............................tAAwwwwwwPPPMPPLHHLPLLPPPPPPPLPLwwwwt.wwtt........................................................................","...........................tAAwwwwwwwwPPMMPLLLHSPLLPPPPPPPLLwwwwtttttt.........................................................................",".......................At..GAAwwwwwwwwwPPPMPLLHHPPLPPPPPPPPLLwwwtLttGtt........................................................................","......................tGAGLLGtwwwtwwwwwPPMMPLLLLPPPPPPPPPwwwwwtwLtttttw........................................................................",".......................GGGLLLGAwwwtwwwwwPPIMLLHHLPPPPPPwwwtwwwwLLGtttttt.......................................................................","......................tGAGPLLGwwwttwwwwwPMMMPLHLPPPLttwGtttwtGGLLGtttttt.......................................................................",".........................GGLLGwwwwwwwwwwwLPPPPLLLLPPLtAwtttttLwALLwwttttt......................................................................",".......................wGGLLLGwwwwwwwwwwtPPPPLLLLPPLwwwwwttLtttGGwwwwwwwt......................................................................","........................tGGLLGGGtwwwwwwwwtPPPPLLLLLPLwwwwtPGttttttwtwtttwt.....................................................................","........................LGGGGGGGGwwwwwwwwPPPPPLHLLPLLLtPwwttttttttttAttww......................................................................","........................SLGGGLGGLGAtwwwwwwLPPPLLLLLLLLLPPwttttttttttLAtwww.....................................................................",".......................SSLLw.LLLLLttwwwwwtLPPLLLLLPPPLLttwwttttttttUUtwwww.....................................................................",".............................wPPPPPPwwwwwwtPLLLLLLLPPPLLtttwwttttttGwAtwwww....................................................................",".............................PwLPPPwwwwwwwLPLPLLLLLLPLGGttttwtttttAAttwwwww....................................................................","..............................PLLPwwwwwwwwwLPLLLLLLLPPLLGttttttttttAtttwwwww...................................................................","..........................wUUtPLLPLwwwwwwwwPLLLLLLLPPLGPttttwttttttttwwwwwww...................................................................",".........................ttPwGGPHLPwwwwwwwwGLPPLLLLLPPLGGttttwttttttttwwwwwww..................................................................","........................SPMPPGLLLPwwwwwwwwwPLLLLLLLLPPGGGtttwtttttttwwwwwwwwt..................................................................",".........................SPMPGGPGGwwwwwwwwwGPLLLLPLLPPLGGGwtwtttttttwtttwwwwwt.................................................................","........................wMMPGLGPGwwwwwwwwwwPLLLLLPLLPLtAGttwtttttttwtttwwwwww..................................................................",".........................PPPSGGGPLwwwwwwwwwGPLLLLLLLLLGttttwtttttAtwtttwwwwwww.................................................................",".........................SPLLGGGPwwwwwwwwwwLLPPLPLLLGGPwwwttttttAwwwttwwwwwwww.................................................................",".....................UUSSSSPLGGGwGwwwwwwwwwGPPPPPPLLwwPPwwwwGGtttwwwttwwwwwwwww................................................................","....................UUUSSSSPLGGwGGwwwwwwwwwGPPPPPPLLwGLwwwtwAtttwwwttwwwwwwwwww................................................................",".....................UUUSSSSPPGGwwwwwwwwwwwGLPPLLPPLPwwwLLwtttttwwwwtwwwwwwwwwww...............................................................",".....................UUSSSSSPLGwwwwGGGGwwwwLPPPLLPPPLwGLPLwtttwtwwtwwwwwwwwwwwwt...............................................................",".....................UUUUSUSSPLGwwwGGGGGwwwwLPPPPLLPLLGLPPLwttwwwwAwwwwwwwwwwwwwt..............................................................",".....................UUUSSUSSPLwwwGGGGGwwwwwLPPPLLPPLLLPPPLtwttttwwwwwwwwwwwwwwwwwwwwwwwwwwwww.................................................","......................UUUSSSSPLGwwwwAGGwwwwwwLPPLLLLLPLPPPLttttwttwwwwwwwwwwwwwwwwwwwwwwwwwwwwt................................................",".....................UUUSSSSSPLwwwwwGGwwwwwwwPLLPLLLPPPLLPLtAtwwtwwwwwwwwwwwwwwwwwwwwwwwwwwwwww................................................","......................UUSSSSSSPGwwwwwGwwwwwwwwPPPPLLLLPLLLLLtttwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwt...............................................",".....................wUUSSSPPLGwwwwwAwwwwwwwwPPPPLLLLPPLLLLPttwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...............................................","......................SSSPPLLGttwwwwwAwwwwwwwwPPPPLLLLPLLLLLttwwwwwwwwwwwwwwwwLLLwwwwwwwwwwwwwwww..............................................","......................SUSSPLLLLGGwwwwwwwwwwwwwLLPLLLLLPLLLPLwwwwwwwwwwwwwwwLLLGGLPwwwwwwwwwwwwwwt..............................................","......................UUUUSSPPPLLwwwwwwwwwwwwwwHLPLLLLLLLLLLGtwwwwwwwwwwwwLLLGLLLLLLwwwwwwwwwwwwww.............................................","......................UUUUSSSPPLLwwwwwwwwwwwwwLHLLLLLLLLLLGGGwwwwwwwwwwwwLLLLGLLLPLwwwwwwwwwwwwwww.............................................",".......................UUUUUSSPPPLGwwwwwwwwwwwPLLLLLPPPPLGGSPPwwwwwwwwwwwLLLGLLLLLPLwwwwwwwwwwwwwwt............................................","......................UUUUUSSSPPLLwwwwwwwwwwwPLHLLLLLLLPLLLLUwwwwwwwwwwwLLLLLGLLLLPLwwwwwwwwwwwwwt.............................................",".......................tUUUUSSSPPLGwwwwwtwwwwPLHHHLLLLLLLPLLUUwwwwwwwwwwLLLLGLGLGLLPLwwwwwwwwwwwww.............................................",".......................UUUUUSSPPPGwwwwwAtwwLPHLHHLLLLLLLPLLSUwwwwwwwwwwLLLLLGLLLGLLPPwwwwwwwwwwwt..............................................","........................UUUUUSSPPLLwwwwwAwwwPLLLLLLLLLLLLPLGGGwwwwwwwwwwLLLGGGLGLLLLLPwwwwwwwwwwt..............................................",".......................UUUUUSSPPPPGwwwwwwwwGLLLHLLLLLLLLPPGGGwwwwwwwwwwPLLLLLGLLLLLLLLwwwwwwwww................................................",".......................UUUUUUSSPPPLGwwwwwwAGPLLLLLLLLLLLLLLLLGwwwwwwwwwwLPLLLLLGLLLLLLtwwwwwwwww....t..........................................",".......................UUUUUUSSPPLGwwwwwwAGLLLLLLLLLLLLLLLLLLwwwwwwwwwwLLLLLGLLLLLLPPLwwwwwwwww..wwwt..........................................",".......................wUUUUUUSSPLLwwwwwwtGGPLLLLLLPLLLLLPLLLGwwwwwwwwwwLLLGGGLGLLLLLLPwwwwwwwwt.wwwwt.........................................",".......................UUUUUUUSPLLGwwwwwwGGLLLGGLLLLLLLLLPPLLwwwwwwwwwwLGLGLGGLLLLPPPPtwwwwwwwwwwwwwwt.........................................","........................UUUUUUUSPLGwwwwwwGLLPLLLLLPPLLLLLLPLLGwwwwwwwwwwLLGGGLGLLLPLLPPwwwwwwwwwwwwwww.........................................",".......................UUUUUUUSSPLGwwwwwwLLPLLLLLPLLLLLGLLLLLwwwwwwwwwwwGGGGLGGLLGLLPLPwwwwwwwwwwwwwwwt........................................",".......................wUUUUUUUSPLLGGGwwwwLPLGGGLLLLLLLLGLPPLGLwwwwwwwwwLLGGGGLLGLLLPPPPLwwwwwwwwwwwwwwww......................................",".......................tUUUUUUUSLGGLLwwwwwPPLLLLLLLLLLSLLLLLGGwwwwwwwwwwLGLGLGGLLGLLLLLPLwwwwwwwwwwwwwwwww.....................................",".......................tUUUUUUUUSPLPPLPwwwwPLGGGLLLPPLLLGLLLLGLwwwwwwwwwtLLGGGGLLGLLLLLLLPwwwwwwwwwwwwwwww.....................................",".......................tUUUUUUUUSPPPLLUwwwLLGLLLLLLLLLLLLPPPLGPwwwwwwwwwtGLGGGGGLLLLGLLLLLwwwwwwwwwwwww........................................","........................UUUSUUUUUSSPPLPPPwwGGGGGGLLLPPLLPLPPPLGwwwwwwwwwwwGGGGGGLGLLGLLLLLLLwwwwwwwwwww........................................",".......................SUUUSUUUUSSPPLLLGGwLLLLLGGLLPPPLGPLPPPLGwwwwwwwwwwLGGGGGGGGGLGLLLLLLPwwwwwwwwww.........................................",".......................PPLLPSUUUUSSPPPPLGwwPwGGGGLLPPLLLGLLPPLLLwwwwwwwwwwLGGGGLGLGGGLLLGLLLPtwwwwwwwww........................................",".....................tUwLLPSSUUUUSPPPPLGLwwLLttLGLLPPPLLGGPPLLLGwwwwwwwwwwLGGGGGLLLGGGGLGLLPPPtttwwwwww........................................","......................UttLSPPSSUUUSLPPPLwwwwwttGLLLLLPLLGGGLLLLLGwwwwwwwwwwwLGLGLLwGGLGGLLLLLPPPGwwwwwwwwww....................................",".....................tL.PSUPPPUUUSGPPPPPwwwwwGGLGGLPPPLLGLGLLLPGwwwwwwwwwwwwwLGGGwGGLGGLLGLPPPSPGwwwwwwwwww....................................","........................tSUUPLPPSULGPPPPPwwwwwGLGGLPPPLLLGGGLLLLGwwwwwwwwwwwwwtGGLwGGGGLLLLLLLPSPPUwwwwwwwwt...................................","........................UUUSLLwLLLwGPPPPGwwwwwwLGGLLPPLLLLGGLLLLwwwwwwwwwwwwwwtGLwGGGLLGLGGGLLPSSUUwwwwwwwww...................................",".........................UUUSLUGwLwwwGLPLwwwwwwwLGLPPPPLLLLGLLLLLwwwwwwwwwwwwwwwwwLGLGLGLGGGLLPSSSUUSwwwwwwwt..................................","........................tUUULSUPLGwwwwGPLwwwwwwwLGLPPPLLGGGGLLLLwwwwwwwwwwwwwwwwLGGLLGGGGGLGGGLPPUUUSwwwwwww...................................",".........................UUUUPUUULGwwwwGLGLwwwwwLLGLPPPLLLGwGLGLLwwwwwwwwwwwwwwwtLGGGGGLGLGLGLGLPSUUPPwwwwwww..................................","........................wUUUSSUUSLLPwwwPLLwwwwwLPLGPPPPLLLGwGLLLLwwwwwwwwwwwwwwwtGGGGGGGGGGLLLLLPSUUPPGwwwwwt..................................",".........................UUUUUUUUPPSSGwPLLwwwwwwSULLLPPPLLLGwGLLLLwwwwwwwwwwwwwwwtGGGGGGGGGGLLLLLPUUSPPSwwwww..................................","........................tUUUUUUUUSUUPwwwwwwwwwwwUwGLPPPLLLGwwLLLPwwwwwwwwwwwwwwwwGGGGGGGGGGLLLLLPSUUSPSSwwwwt..................................","........................tUUUUUUUUUUUULwPwwwwwwwwwwwLLLPPLLLGwwLLLPwwwwwwwwwwwwwwwwLGGGGGGGLGLLLLLPSUUPPSSwwww..................................",".........................UUUUUUUUUUUSLLwwwwwwwwwwwwLGLPPPLLLwwGLLLwwwwwwwwwwwwwwwwGGGGGGGLLLGGGGPSUUQSSUwwwww..................................",".........................UUUUUUUUUUUUPPwwwwwwwwwwwwwGGPPPPLPLwwLLLLwwwwwwwwwwwwwwwtwtLGGGGLLGAALwPPUUQQSUGwwwwwww..............................",".........................UUtUtttUUUUUPwwwwwwwwwwwwwwGLLPPPPLLwwLGLLwwwwwwwwwwwwwwttwwGGGGLGGAAwLGPSSSSQSULwwwwwww..............................","................................wUUUUSPwwwwwwwwwwwwwwGLLPPPLLGwLLLLPPwwwwwwwwwwwwwtttwwGGGGLGAAAAGPSSQSQSUSGwwwwww.t...........................","................................UUUUUSwwwwwwwwwwwwwwwGGLLPLPLGwLLLPLwwwwwwwwwwwwwwtttwwGGGLGAAAAGLPSSQQQQSStwwwwwwt............................","................................tUUUUUSwwwwwwwwwwwwwwLGLLLLLLLtttLLPLwwwwwwwwwwwwwwtttwwGGGGAAtAAwPSUSSQQSSSGwwwwww............................","................................tUUUUUwwwwwwwwwwwwwwwLLGLLLLPGtttGLSwwwwwwwwwwwwwwttttttGGGwAASUtLSSUQSQQSSSGwwwwwwt...........................","..................................UUUUSwwwwwwwwwwwwwwGGLGLLLLPtttGLSSwwwwwwwwwwwwwwttttttGGGAALSULLSSSSSSSSSSLwwwwwwww.........................",".................................UUUUSSSwwwwwwwwwwwwwGGLGLLGLLtttLLSwwwwwwwwwwwwwwttttttwGGtAGLSUPSSUSSQSSQSSAwwwwwwwww..t.....................","..................................UUUUSSUSwwwwwwwwwwwGLLGGGGLLLttGPLPtwwwwwwwwwwwwwAAtttttLGwAGLPUSPSUSSQSQQSSGwwwwwwwwwwwwtAttt...............",".................................tUUUSSUSSwLwwwwwwwwwLLGGGGGLLtttGGGGwwwwwwwwwwwwwGAttttttLGwALPUUPPSUSSSUNSSPGwwwwwwwwwwwtAwLU................",".................................tUUUUUSSSSSSSwwwwwwwwwGLGGLGLLtttGGGGtwwwwwwwwwwwLGAttttttLGwGLSUUSSUSSQSQQUSPLtwwwwwwwwtttAGUU...............","................................tUUUUUUSSSPPSPGwwwwwwwwLLLLLLLttttttLtwwwwwwwwwwwGGGAtttttttGLGLSSUPSUSNUUQSSUSLtwwwwwwtttAAAALS...............",".................................UUUUUUSSSPPLSLLwwwwwwwwLLLLLLGttttttPttwwwwwwwwwwLBAAAAAtAtttAALPSUPUUSJUUQSUPSStwwwwwwttAAtAPPS..............","...................................wtUtSSPPULSLGwwwwwwwLLLLLLGGtttttttttwwwwwwwwwGGBttGGGAAttAtGPPUSSUUSUUNUSSPSStwwwwwtAAAtPPSU...............",".....................................U..tSLLPPLPGwwwwwwwLLLLLLLLttttttttwwwwwwwwwwLGGGGGGBBwGAAALPPSSSU.JUSNUUSSSQLtwwwwtttAALLPU..............","......................................tUSPPPPLPLwwwwwwwGGGLLLLLGttttttttwwwwwwwwwLGGGGLLLGGGBtALLPSUt...QUSSSUPPSUPtwwwwwttAAHLSP..............",".......................................UUUPPPPLSGAwwwwwwGGLLLLLLLttttttttwwwwwwwwLGGGGLLLwLLLPGGLLPS....tUUNUSUSPPSPtwwwwwwwwGPLPP.............",".......................................UUUSPPPLLGwwwwwttGGLLPPPPPtttttttwwwwwwwwGLGGLGGLPLLLLLLLt.t.....SUQQSUSSPUPUGtwwwwwwtGGPUt.............","........................................USUSSSPLLGwwwwwtttLLLPPPPAtttttttwwwwwwwwLGGBBBLGLLLGLLLw.......SSSQUUSSSPPPPAtwwwwwwtGGLS.............",".......................................SSUUSSPPLGGwwwwttttLSPPPPGAtAttttwwwwwwwwPGLGBGGLLLwGGLLwt.......SUQQQSSUSUPPPwwwwwwwwGALSL.............","........................................PSSSSPUPLGGwwwttttttAUUPLAAAAttAwwwwwwwwLGGttGtGGGGGttGPG.......wSSSUUUSSPSPPPGwwwwwwtAGLUL............",".......................................tLSSLLPPPLGwwwwttttttAUUPAAAAttAtwwwwwwwGwttwttttttttttttA.......SSSQUUUSUUPPPPPtwwwwwAwLLU.............","........................................LHSLLGLLLwwwwwtAtttttAUSAtttttttwwwwwwwtGtttttttttttttttt.......USUSSSUSSSUPPPMMGwwwwwAGLLP............",".........................................Ct.wwwwwwwwwttttttttASLtttttttwwwwwwwGGGtttttAAAtttttttt.......USUQSSSSUSPSPPPMwwwwwtGGGUt............","..........................................wUtwwwwwwwwwtttttttAALtttttttwwwwwwwwLGGwttttAAAttttttt.......tUtttttUSSUPPPPPPwwwwwALGGU............",".........................................wwtwwwwwwwwwttttttttAttAtttttwwwwwwwwGGGGGtAtAAAwttttttt..............SSSSPPSPPGwwwwwGGGLt............","..........................................wwww....twwwttttttttttttttttwwwwwwwtwwtAGGGtAAAtttttttt..............USUUPPPUULGwwwwtAGGP............","........................................SGwww......wwtttAtttttttttttttwwwwwwtttwwAwwwAAAAtttttttt..............USSSPMPPLLwwwwwAAGLU............",".........................................PGwPP...PttwwttttttttttttttttwwwwwwtttttGtGGtAAAtttttttt..............wSSUPMPPPLLwwwwwAAGLt...........","........................................tPwSSP.tLLttwwwwwwwwwtttGttGtwwwwwwwww....AAAtttAAtttttwt..............UUSSPPSSLLLwwwwtAAGL............",".........................................PPPSSSt.tttttwwwwwwwwwttttGtwwwwwwtt......tAAtttAAwttwwt..............tUSSPMPUPLLGwwwwtAGGU...........","...........................................UUUMt.tAt.ttwwwwwwwwwttttwwwwwwt.......twtwwwwwwtttttt..............SUUUPMUSULLtwwwtttGLt...........","............................................UUUM......Attttttwwwwwwwwwwwwww....Gtt.AtAAGttttAtttA..............ttttttttUSLLwwwwwwwwP...........","........................................tUUUUUt.......ttttttttwwwwwwwwwwwwALGtGGPGGGwALLtttAAAttt.....................PULHGwtwwwtwGU...........",".........................................wwtUUw........ttttttttwwwwwwwwwwwAGPLLGPGGSLAGLGGLGAAAtt.....................tPPLHGwttAtAGLU..........",".......................................................tttttttttwwwwwwwwwtAPPPLPGGGSAtGLtLLtAAttt.....................PSLLHGwtAAAGLU...........","........................................................ttttttttttwwwwwwwtAGPPPLLLLLLAAtGGLGAGAtt.....................tPULLLGwAAAAGGU..........",".......................................................AttttttttttwwwwwwttGPPPLPPPPPPGAAAAAGGwAtt.....................MULHHGwwAAtAGLU..........",".........................................................tttttttttwwwwwwttGLUSLLLLPPPSStGAGAAGLtt.....................tPPLHHLGGttAAGP..........","........................................................tttttttttwwwwwwwttGLLPPSPPPLCSGGPLGLGLLAt......t..............PULHLHwGPGtttGU..........",".....................................................tPPGttttttttwwwwwwwtttLGwGLLSPPPPLAPPLLLLPLG....tGLt.............tSPLHLLLPLLGAGLU.........",".....................................................LPGAtttttttwwwwwwwttAtwGwLLLPSPPPLGPLLLLLPLG.AALGLL..............PSLLHHHPLLPPLLU..........",".....................................................LPLGtttttttwwwwwwwwtAttGGGLHLPPSLPLLLPLGLPPLGGAALPLt.............wSSLLHHLLLLLLLPP.........","....................................................PPGAtttttttwwwwwwwwttAtGGGLLHPPPPPPPLPwLLLLLLGLGPPPP..............PULLLHLSPHHLLLSt.........",".....................................................PGAttttttttwwwwwwwtt.tALGLGGHPPPPPSLLLLLPPPLGPwwwwPt..............PSLLHLLPHHHLLLPt........","....................................................PLPGAttttttwwwwwwwtt.AGGLGLGUPPPPPPPSLwwPPPPLLwGwwPP..............PULLHHHPLHHHLLLU.........",".....................................................LLPGGtttttwwwwwwwwtt.AGLLGLGLwPPPPPPPSLwSPPPGPwGwwPw..............LULHHHPLHwHPLLLU........","....................................................wLPLGtttttwwwwwwwwtA.tALPLALGGPPPPPPSLPSPUUSSPwLwwPSttPwUUt.......LULLHHPLLwHLLLLPU........",".....................................................tLLLGtttttwwwwwwwtt..AALLGAGAAPPPPPPLLLPSSUUPPPPPPPSSPUUUU........PULLLHLLHHLLLHHPt.......","...........................................t.........tGLGtttttwwwwwwwtt...AGLLGAAAGPPPPPwLLLPSPPPPPPPPPSSSUUQUU.......PSLLHLSLHHHLLHHPU........","......................................................AAGttttwwwwwwwwwt....AGLLGAAALLPPMMPLLPPPPSPPPPSSSSSSPSUUt.......LSLHHSPLPIMMMPHPS.......",".....................................................ttGtttttwwwwwwwwtt....tGLLAAAGLLPPMPGGwLPPPPPSPPPPPPwPPUUU.......LSLLPPPMMIMMMIILUU.......",".....................................................ttAtttttwwwwwwwwwt....ttGPLttwALPLPLGBGwLLPPPLLLHw.tPPPSUUU......tPPPMMPMMIPMMMIISU.......",".....................................................wttttttwwwwwwwwwt.....ttGPLttAGPPPHPGBwLPPPP.wLLt..............QPMSPMMSPMIPPMMIIIPU.......",".......................................................ttttttwwwwwwwwtt.....ttGPGtttGPLHPPGGLLPPMt..................tUwMSMMMPPMMPMMIMIMPt......",".........................................................tttwwwwwwwwtt......ttLLAttAGPHPPLBttPPPM.....................PPUMMSPPMPPMMIMMMUtt.....","..........................................................Atwwwwwwwwtt.......tttLAtGAPPPPPt............................ttttttwwUU..............","..........................................................twwwwwwwwtt........ttGGtGGAPPPPB.....................................................","...............................................................................tAAtGGPPPPLt....................................................","...............................................................................tGtAPPPPPPL.....................................................","................................................................................tAtALAGLPww....................................................","................................................................................tAtAttt........................................................","...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","...............................................................................................................................................","..............................................................................................................................................."],"combo":"ABCDEFGHIJKLMNOPQRSTU"};
 document.documentElement.classList.add('js');
@@ -502,21 +514,36 @@ document.documentElement.classList.add('js');
   label();
 })();
 
-// Opening recording: pause button, and a still image for people who prefer less motion
+// Walkthrough video: loads when it first comes into view, plays muted while on screen, pauses when it leaves
 (function () {
-  var img = document.getElementById('reel'), btn = document.getElementById('reel-btn');
-  if (!img || !btn) return;
-  var moving = img.getAttribute('src'), still = img.getAttribute('data-still'), playing = true;
-  function set(p) { playing = p; img.src = p ? moving : still; btn.textContent = p ? 'Pause' : 'Play'; }
-  btn.addEventListener('click', function () { set(!playing); });
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) set(false);
+  var box = document.querySelector('.yt'); if (!box) return;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, f = null;
+  function cmd(c) { if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: c, args: [] }), '*'); }
+  function load() {
+    var id = box.getAttribute('data-yt');
+    f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&mute=1&playsinline=1&rel=0&loop=1&playlist=' + id + (still ? '' : '&autoplay=1');
+    f.title = box.getAttribute('data-title'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.addEventListener('load', function () { f.classList.add('ready'); });
+    box.appendChild(f);
+  }
+  if (!('IntersectionObserver' in window)) { load(); return; }
+  new IntersectionObserver(function (en) {
+    en.forEach(function (e) {
+      if (e.isIntersecting) { if (!f) load(); else if (!still) cmd('playVideo'); }
+      else if (f) cmd('pauseVideo');
+    });
+  }, { threshold: 0.5 }).observe(box);
 })();
 
 // Tabs: a list of entries and one panel shown at a time
 (function () {
   document.querySelectorAll('[data-tabs]').forEach(function (box) {
-    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]'));
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role=tab]')), list = box.querySelector('.list'), ink = null;
+    if (list) { ink = document.createElement('span'); ink.className = 'list-ink'; ink.setAttribute('aria-hidden', 'true'); list.appendChild(ink); }
+    function place(t) { if (!ink) return; ink.style.height = (t.offsetHeight - 24) + 'px'; ink.style.transform = 'translateY(' + (t.offsetTop + 12) + 'px)'; }
     function show(t, focus) {
+      place(t);
       tabs.forEach(function (x) {
         var on = x === t, p = document.getElementById(x.getAttribute('aria-controls'));
         x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1;
@@ -527,6 +554,7 @@ document.documentElement.classList.add('js');
     }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { show(t, null); });
+      if (t.classList.contains('on')) { place(t); window.addEventListener('resize', function () { place(tabs.filter(function (x) { return x.classList.contains('on'); })[0]); }); }
       t.addEventListener('keydown', function (e) {
         var k = e.key, j = -1;
         if (k === 'ArrowDown' || k === 'ArrowRight') j = (i + 1) % tabs.length;
@@ -545,21 +573,33 @@ document.documentElement.classList.add('js');
   lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb-img')) lb.close(); });
   document.querySelectorAll('.gallery').forEach(function (g) {
     var slides = g.querySelectorAll('.g-slide'), thumbs = g.querySelectorAll('.g-thumb'), caps = JSON.parse(g.getAttribute('data-gallery'));
-    var cap = g.querySelector('.g-cap'), count = g.querySelector('.g-count'), frame = g.querySelector('.g-frame'), i = 0, x0 = null;
-    function go(k) {
-      i = (k + slides.length) % slides.length;
-      slides.forEach(function (s, n) { s.classList.toggle('on', n === i); });
+    var cap = g.querySelector('.g-cap'), count = g.querySelector('.g-count'), frame = g.querySelector('.g-frame'), i = 0, x0 = null, t = 0;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function go(k, dir) {
+      var old = i; i = (k + slides.length) % slides.length; t = 0;
+      if (dir === undefined) dir = k > old ? 1 : -1;
+      if (i !== old) {
+        var a = slides[old], b = slides[i];
+        slides.forEach(function (s, n) { if (n !== old && n !== i) { s.classList.remove('on', 'out', 'move'); s.style.transform = ''; s.style.opacity = ''; } });
+        if (still) { a.classList.remove('on'); b.classList.add('on'); }
+        else {
+          b.classList.remove('move'); b.style.transform = 'translateX(' + (dir * 100) + '%)'; b.classList.add('on'); void b.offsetWidth;
+          b.classList.add('move'); b.style.transform = 'translateX(0)';
+          a.classList.add('move', 'out'); a.classList.remove('on'); a.style.transform = 'translateX(' + (-dir * 100) + '%)';
+          clearTimeout(a._t); a._t = setTimeout(function () { if (!a.classList.contains('on')) { a.classList.remove('out', 'move'); a.style.transform = ''; a.style.opacity = ''; } }, 900);
+        }
+      }
       thumbs.forEach(function (t, n) { t.classList.toggle('on', n === i); if (n === i && t.scrollIntoView) t.parentNode.scrollLeft = t.offsetLeft - t.parentNode.clientWidth / 2 + t.clientWidth / 2; });
       cap.textContent = caps[i]; if (slides.length > 1) count.textContent = (i + 1) + ' / ' + slides.length;
     }
     thumbs.forEach(function (t, n) { t.addEventListener('click', function () { go(n); }); });
     var p = g.querySelector('.g-prev'), nx = g.querySelector('.g-next');
-    if (p) p.addEventListener('click', function () { go(i - 1); });
-    if (nx) nx.addEventListener('click', function () { go(i + 1); });
+    if (p) p.addEventListener('click', function () { go(i - 1, -1); });
+    if (nx) nx.addEventListener('click', function () { go(i + 1, 1); });
     g.tabIndex = 0;
-    g.addEventListener('keydown', function (e) { if (e.target !== g) return; if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); });
+    g.addEventListener('keydown', function (e) { if (e.target !== g) return; if (e.key === 'ArrowRight') go(i + 1, 1); else if (e.key === 'ArrowLeft') go(i - 1, -1); });
     frame.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    frame.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
+    frame.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); x0 = null; });
     function full() {
       var src = slides[i].querySelector('img').getAttribute('src');
       if (typeof lb.showModal !== 'function') { window.open(src, '_blank'); return; }
@@ -567,13 +607,43 @@ document.documentElement.classList.add('js');
     }
     g.querySelector('.g-full').addEventListener('click', full);
     slides.forEach(function (s) { s.addEventListener('click', full); s.style.cursor = 'zoom-in'; });
+
+    // Autoplay: next picture every few seconds while the gallery is on screen and nobody is using it
+    if (slides.length < 2 || still) return;
+    var prog = document.createElement('i'); prog.className = 'g-prog'; prog.setAttribute('aria-hidden', 'true');
+    var seen = false, held = false, last = null, WAIT = 6000;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { seen = en[0].isIntersecting; }, { threshold: 0.35 }).observe(frame);
+    // Only a press or drag holds it; hovering or having clicked a thumbnail does not
+    frame.addEventListener('pointerdown', function () { held = true; });
+    window.addEventListener('pointerup', function () { held = false; }); window.addEventListener('pointercancel', function () { held = false; });
+    frame.addEventListener('touchstart', function () { t = 0; }, { passive: true });
+    function tick(now) {
+      var dt = last === null ? 0 : Math.min(now - last, 100); last = now;
+      if (seen && !held && !document.hidden && !lb.open) { t += dt; if (t >= WAIT) go(i + 1, 1); }
+      if (thumbs[i] && prog.parentNode !== thumbs[i]) thumbs[i].appendChild(prog);
+      prog.style.transform = 'scaleX(' + Math.min(t / WAIT, 1).toFixed(4) + ')';
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+
+// Muted loops play only while on screen; with reduced motion they wait for the play button
+(function () {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('video.autoloop').forEach(function (v) {
+    if (still || !('IntersectionObserver' in window)) { v.controls = true; return; }
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
+      else v.pause();
+    }, { threshold: 0.4 }).observe(v);
   });
 })();
 
 // Navigation: appears after the first screen, a pill slides to the section on screen,
 // and links scroll with a fast start and a firm stop (ease-out expo)
 (function () {
-  var nav = document.getElementById('topnav'), hero = document.querySelector('.open .hero'), ink = document.querySelector('.toc-ink');
+  var nav = document.getElementById('topnav'), about = document.getElementById('about'), ink = document.querySelector('.toc-ink');
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var links = {}, secs = [], cur = null;
   document.querySelectorAll('.toc a').forEach(function (a) { var id = a.getAttribute('href').slice(1); links[id] = a; secs.push(document.getElementById(id)); });
@@ -587,12 +657,7 @@ document.documentElement.classList.add('js');
   function update() {
     ticking = false;
     var vh = window.innerHeight, y = window.scrollY;
-    nav.classList.toggle('show', y > vh * 0.6);
-    if (hero && !still) {
-      var p = Math.min(Math.max(y / vh, 0), 1);
-      hero.style.transform = p ? 'translate3d(0,' + (-p * 70).toFixed(1) + 'px,0) scale(' + (1 - p * 0.04).toFixed(4) + ')' : '';
-      hero.style.opacity = p ? (1 - p * 0.75).toFixed(3) : '';
-    }
+    nav.classList.toggle('show', about.getBoundingClientRect().top < 120);
     var line = vh * 0.35, now = null;
     secs.forEach(function (s) { if (s && s.getBoundingClientRect().top <= line) now = s.id; });
     if (vh + y >= document.documentElement.scrollHeight - 4) now = secs[secs.length - 1].id;
@@ -608,7 +673,7 @@ document.documentElement.classList.add('js');
   function stop() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
   ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
   function go(el, hash) {
-    var from = window.scrollY, to = el.id === 'about' ? 0 : Math.max(0, el.getBoundingClientRect().top + from - 72);
+    var from = window.scrollY, to = Math.max(0, el.getBoundingClientRect().top + from - 72);
     to = Math.min(to, document.documentElement.scrollHeight - window.innerHeight);
     var d = to - from; if (Math.abs(d) < 2) return;
     if (still) { window.scrollTo(0, to); } else {
@@ -621,18 +686,53 @@ document.documentElement.classList.add('js');
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
-    var h = a.getAttribute('href'), el = h === '#top' ? document.getElementById('about') : document.getElementById(h.slice(1));
+    var h = a.getAttribute('href'), el = h === '#top' ? document.getElementById('stage') : document.getElementById(h.slice(1));
     if (!el || a.classList.contains('skip')) return;
     e.preventDefault(); go(el, h);
   });
 })();
 
-// Reveal as sections reach the screen
+// Reveal: headings and cards rise 40px and fade in once, with back.out(1.7) (fast start, one small overshoot)
 (function () {
-  var els = document.querySelectorAll('.rv');
-  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
-  els.forEach(function (e) { io.observe(e); });
+  var SEL = ['.sec-h', '.sub-h', '.about .lead', '.about > div:first-child > p:not(.lead)', '.about blockquote', '.about .links', '.intro-ph', '.facts > div',
+             '.doing li', '.research > div:first-child > *', '.steps li', '.r-gal', '.list', '.split > div:last-child', '.skills > div', '.honors li', '.contact > div > *'];
+  var all = []; SEL.forEach(function (q) { document.querySelectorAll(q).forEach(function (e) { if (all.indexOf(e) < 0) all.push(e); }); });
+  var els = all.filter(function (e) { return !all.some(function (o) { return o !== e && o.contains(e); }); });   // never animate a box and its child
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !window.gsap || !window.ScrollTrigger || !els.length) return;
+  gsap.set(els, { y: 40, opacity: 0 });
+  ScrollTrigger.batch(els, {
+    start: 'top 90%', once: true,
+    onEnter: function (batch) { gsap.to(batch, { y: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.7)', stagger: 0.07, overwrite: true, clearProps: 'transform' }); }
+  });
+  // Research steps: a line beside them fills as you scroll past (scroll-linked, so ease none)
+  var steps = document.querySelector('.steps');
+  if (steps) {
+    var bar = document.createElement('span'); bar.className = 'steps-bar'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>'; steps.appendChild(bar);
+    gsap.to(bar.firstChild, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: steps, start: 'top 75%', end: 'bottom 55%', scrub: 0.5 } });
+  }
+})();
+
+// First screen: split both paragraphs into words, pin for 150vh (75vh on phones), and light the words in reading order.
+// Scroll-linked (ease none, scrub 0.5), so scrolling back dims them again. With reduced motion every word is shown at once.
+(function () {
+  var stage = document.getElementById('stage'), box = document.getElementById('stage-text'); if (!stage || !box) return;
+  box.querySelectorAll('p').forEach(function (p) {
+    p.innerHTML = p.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + '</span>'; }).join(' ');
+  });
+  var words = box.querySelectorAll('.w');
+  if (!window.gsap || !window.ScrollTrigger) { words.forEach(function (w) { w.style.opacity = 1; }); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add({ desktop: '(min-width: 768px)', mobile: '(max-width: 767px)', reduce: '(prefers-reduced-motion: reduce)' }, function (c) {
+    if (c.conditions.reduce) { gsap.set(words, { opacity: 1 }); return; }
+    var vh = c.conditions.mobile ? 0.75 : 1.5;
+    var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+      trigger: stage, start: 'top top', end: function () { return '+=' + Math.round(window.innerHeight * vh); },
+      pin: true, scrub: 0.5, invalidateOnRefresh: true, refreshPriority: 1, markers: false } });
+    tl.to(words, { opacity: 1, duration: 0.25, stagger: { amount: 0.75 } }, 0)
+      .to('#stage-cue', { opacity: 0, duration: 0.15 }, 0);
+  });
+  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
 
 // Sea level map: St. Augustine as dots, flooded by the level the visitor picks

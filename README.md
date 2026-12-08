@@ -6,7 +6,7 @@ I'm Jie (Fia) Yin, a master's student in Information Systems at Northeastern Uni
 
 It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. The first screen is the introduction and fills the window. Once you scroll past it, a numbered navigation bar slides in at the top and marks the section on screen; its links scroll with a fast start and a firm stop.
 
-The page opens with a short introduction: who I am, what I am working on now, and how to reach me. Research shows four figures made from the project's real outputs: one training site's input maps and FEMA answer, and three charts of the results. Projects, Experience and Design each show a list on the left and one entry at a time on the right. In the sea level rise pipeline entry you can move the sea level from 0 to 9 ft and watch St. Augustine flood; the map is drawn on a canvas from a dot grid I made from the pipeline's five inundation maps. The storm surge simulator entry shows a looping screen recording taken from the live site. Every picture on the page is real work: recordings, figures, screenshots and design boards.
+The page opens with a short introduction: who I am, what I am working on now, and how to reach me. Research shows eight posters made from the project's real outputs: the question, the task, where models go wrong, the reward, training, results, what training changed, and a direct test of reading height above drainage. Projects, Experience and Design each show a list on the left and one entry at a time on the right. The St. Augustine sea level rise entry brings the Python pipeline and its interactive page together: a muted loop of the old town flooding from today to +9 ft, a dot map where you move the sea level from 0 to 9 ft (drawn on a canvas from a dot grid I made from the pipeline's five inundation maps), what it found (roads that cut off dry homes, the pipeline's figures, Hurricane Matthew for scale), and the storm surge solver with its 70 second walkthrough and three stills. Every picture on the page is real work: recordings, figures, screenshots and design boards.
 
 ## What's in the repo
 
@@ -19,7 +19,8 @@ images/
   simulator-reel.webp       looping recording of the storm surge simulator, in its project entry
   simulator-poster.jpg      still frame of the recording, shown when it is paused
   breath-training.jpg       Breath Training game screen and 3D model
-  research/                 research figures: 01-task, 02-water-cue, 03-judge-agreement, 04-held-out-test
+  research/                 research posters, 01-project to 08-height-task, 1920 x 1080 at 2x
+  rising-water/             old town loop (mp4 + poster), roads, Hurricane Matthew, solver stills
   fig1_inundation_small_multiples.jpg    sea level rise pipeline figures
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
@@ -43,7 +44,7 @@ Text lives in index.html. Each section has an id (about, research, projects, exp
 - A design project: copy one tab button and its panel in the Design section, give both a new id, and put the boards in images/design/&lt;project&gt;/01.jpg, 02.jpg and so on. Boards are shown whole, never cropped.
 - A project or a job: copy one tab and its panel in Projects or Experience the same way. A project without pictures is fine; its panel is text only.
 - The audit tool, Bee Lab and Scardi don't have pictures yet. When they do, add a gallery to the entry.
-- Research figures show only aggregate results and training-split sites, never validation or test sites, so the held-out set stays out of model training data.
+- Research posters show only aggregate results and training-split sites (Kanapaha Prairie and other training cells), never validation or test site maps, cells or locations, so the held-out set stays out of model training data.
 
 ## Publishing
 
