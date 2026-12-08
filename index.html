@@ -77,9 +77,20 @@ section{padding:96px 0 0}
 .kicker{font:normal 12px/1.5 var(--mono);color:var(--muted);letter-spacing:.02em;margin-bottom:8px}
 
 /* Opening */
-.open{padding-top:64px}
+.open{padding-top:72px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
+.intro-ph{width:168px;height:168px;border-radius:12px;object-fit:cover;flex:none}
+.open .status{margin:0 0 14px;font-size:14px}
+.open .links{margin:0}
+.doing{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.doing li{padding:16px 20px 0 0;font-size:15px;line-height:1.5}
+.doing li+li{padding-left:20px;border-left:1px solid var(--line)}
+.doing i{display:block;font:normal 12px/1.5 var(--mono);color:var(--muted);margin-bottom:4px}
+.doing a{text-decoration:none;color:var(--ink)}.doing a:hover{color:var(--accent)}
+.r-gal{margin-top:48px}
+.reel.media{margin-bottom:26px}
 .open h1{font-size:60px;letter-spacing:-.025em}
-.open .say{font-size:20px;line-height:1.55;color:var(--soft);max-width:680px;margin:18px 0 34px}
+.open .say{font-size:20px;line-height:1.55;color:var(--soft);max-width:640px;margin:18px 0 22px}
 .reel{margin:0}
 .reel-box{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0B1A1F}
 .reel-box img{width:100%;height:100%;object-fit:cover}
@@ -225,6 +236,13 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
   .about,.research,.contact,.split{grid-template-columns:1fr;gap:32px}
   .list{position:static}
   .open h1{font-size:44px}
+  .intro-ph{width:120px;height:120px}
+}
+@media (max-width:720px){
+  .intro{flex-direction:column-reverse;align-items:flex-start;gap:24px}
+  .intro-ph{width:96px;height:96px}
+  .doing{grid-template-columns:1fr}
+  .doing li+li{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:16px}
 }
 @media (max-width:640px){
   .side{flex-wrap:wrap;gap:6px 12px;padding:10px 16px}
@@ -266,17 +284,22 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 <div class="inner">
 
 <section class="open" aria-label="Introduction">
-  <h1>Jie (Fia) Yin</h1>
-  <!-- TODO: rewrite this line in your own words if you like -->
-  <p class="say">I trained as a landscape architect and now build software and LLM tools that reason about floods. MS in Information Systems at Northeastern, and TA for its graduate LLM course.</p>
-  <figure class="reel">
-    <div class="reel-box">
-      <img id="reel" src="images/simulator-reel.webp" data-still="images/simulator-poster.jpg" alt="Screen recording of my St. Augustine storm surge simulator: the sea level slider, the live solver panel and the 2.5D old town view." width="1024" height="576">
-      <button class="reel-btn" type="button" id="reel-btn">Pause</button>
+  <div class="intro">
+    <div>
+      <p class="kicker">LLM · Simulation · Design</p>
+      <h1>Jie (Fia) Yin</h1>
+      <!-- TODO: rewrite this line in your own words if you like -->
+      <p class="say">I trained as a landscape architect and now build software and LLM tools that reason about floods. MS in Information Systems at Northeastern, and TA for its graduate LLM course.</p>
+      <p class="status"><i aria-hidden="true"></i>Open to SWE and LLM internships from spring 2027 · San Jose, CA</p>
+      <div class="links"><a class="link" href="mailto:yin.jie1@northeastern.edu">Email</a><a class="link" href="https://github.com/Lunarc-Seattle">GitHub<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://www.linkedin.com/in/jiefiayincodingirl/">LinkedIn<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a></div>
     </div>
-    <figcaption><span>St. Augustine storm surge simulator, recorded from the live site</span>
-      <span class="links"><a class="link" href="https://lunarc-seattle.github.io/st-augustine-slr/">Try it<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a><a class="link" href="https://www.youtube.com/watch?v=4m1kwwIBOgk">70 second walkthrough<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></a></span></figcaption>
-  </figure>
+    <img class="intro-ph" src="images/portrait.jpg" alt="Jie (Fia) Yin" width="800" height="800">
+  </div>
+  <ul class="doing">
+    <li><i>Researching</i><a href="#research">Whether vision-language models can read terrain for flood risk</a></li>
+    <li><i>Teaching</i><a href="#experience">TA, Advanced Techniques with Large Language Models</a></li>
+    <li><i>Building</i><a href="#projects">Flood simulators and LLM tools, end to end</a></li>
+  </ul>
 </section>
 
 <section id="about" aria-labelledby="about-h">
@@ -291,7 +314,6 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
       <p>Nobody assigned either one. I just don’t like staying stuck.</p>
     </div>
     <div>
-      <img class="about-ph" src="images/portrait.jpg" alt="Jie (Fia) Yin" loading="lazy">
       <dl class="facts">
         <div><dt>Studying</dt><dd>MS in Information Systems, Northeastern University. GPA 3.98</dd></div>
         <div><dt>Teaching</dt><dd>TA, Advanced Techniques with Large Language Models</dd></div>
@@ -305,7 +327,6 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
 
 <section id="research" aria-labelledby="research-h">
   <div class="sec-h rv"><i>02</i><h2 id="research-h">Research</h2><p>With Prof. Brian Lai, Northeastern University</p></div>
-  <!-- TODO: add real images from the research (an input map and the model's answer) when they are ready -->
   <div class="research rv">
     <div>
       <p class="kicker">In progress · Python, vision-language models, SFT, GRPO, LoRA</p>
@@ -327,15 +348,12 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
         <li><span><b>Find a real failure.</b> A Python data pipeline with caching, retries and completeness checks, and a resumable evaluation harness that records the Git commit of every run.</span><em>done</em></li>
         <li><span><b>Make the score hard to game.</b> Answering “no flood” every time scored 0.97 on the 37 test sites, higher than both models I tested. I rebuilt the reward around balanced accuracy and required answers to cite terrain evidence.</span><em>done</em></li>
         <li><span><b>Write SFT targets.</b> Reasoning targets for the flood calls, each checked against an atomic rubric.</span><em>done</em></li>
-        <li><span><b>Fine-tune with SFT, then GRPO.</b> Qwen3.5-4B with LoRA, while the site set grows toward 150 to 200 with grouped train, validation and test splits.</span><em class="now">in progress</em></li>
+        <li><span><b>Fine-tune with SFT, then GRPO.</b> Qwen3.5-4B with LoRA on 203 sites, split by location so test sites sit at least 3 km from any training site. On 45 held-out sites the reasoning got far more accurate; the flood calls did not.</span><em>done</em></li>
+        <li><span><b>Find out why.</b> Rerun GRPO with every checkpoint scored on validation, and judge trained answers blind to check the reward against expert calls.</span><em class="now">in progress</em></li>
       </ol>
-      <div class="chart" role="img" aria-label="Always answering no scored 0.97 with the first reward and 0.58 with the rebuilt reward. The two models scored 0.66 with the rebuilt reward.">
-        <div class="bar"><span>Always answering “no”</span><div class="track"><span class="gap" style="left:58%;width:39%"></span><span class="hollow" style="left:97%"><b>0.97</b></span><span class="left" style="left:58%"><b>0.58</b></span></div></div>
-        <div class="bar"><span>The two models</span><div class="track"><span class="blue" style="left:66%"><b>0.66</b></span></div></div>
-        <p>Hollow dot: first reward, 37 test sites. Filled dots: rebuilt reward, 22 floodplain sites.</p>
-      </div>
     </div>
   </div>
+  <div class="r-gal rv"><div class="gallery fit-contain" data-gallery='[&quot;The task: five map layers for a 500 m training site, and FEMA\u2019s answer for each of its 36 cells&quot;, &quot;The failure: the model answers YES where water is mapped, not where the ground floods&quot;, &quot;The score: balanced accuracy agreed with my blind judgments 86% of the time, the earlier reward 50%&quot;, &quot;The training: on 45 held-out sites, reasoning rose from 0.66 to 0.87 while correctness stayed near 0.72&quot;]' aria-label="Research figures" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/research/01-task.jpg" alt="A training site at Kanapaha Prairie: contour, water, soil and aerial maps, and FEMA&#x27;s flood answer for each grid cell" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/research/02-water-cue.jpg" alt="Bar chart: the model said YES for 74% of floodplain cells with mapped water but only 11% without, and 45% of non-floodplain cells with water" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/03-judge-agreement.jpg" alt="Bar chart: balanced accuracy agreed with 19 of 22 blind judgments, the earlier reward with 11 of 22" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/research/04-held-out-test.jpg" alt="Bar charts of correctness and reasoning for the base, SFT and two GRPO models, and correct water and elevation claims before and after training" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">The task: five map layers for a 500 m training site, and FEMA’s answer for each of its 36 cells</p><span class="g-count">1 / 4</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 4: The task: five map layers for a 500 m training site, and FEMA’s answer for each of its 36 cells"><img src="images/research/01-task.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 4: The failure: the model answers YES where water is mapped, not where the ground floods"><img src="images/research/02-water-cue.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 4: The score: balanced accuracy agreed with my blind judgments 86% of the time, the earlier reward 50%"><img src="images/research/03-judge-agreement.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 4 of 4: The training: on 45 held-out sites, reasoning rose from 0.66 to 0.87 while correctness stayed near 0.72"><img src="images/research/04-held-out-test.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
 </section>
 
 <section id="projects" aria-labelledby="projects-h">
@@ -379,9 +397,16 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
         <div style="margin-top:14px"><div class="gallery fit-contain" data-gallery='[&quot;Land newly inundated at 1, 3, 5, 7 and 9 ft&quot;, &quot;Share of city land lost at each level&quot;, &quot;Historic sites and parks touched at 3 ft&quot;]' aria-label="Sea level rise pipeline figures" role="region"><div class="g-frame"><figure class="g-slide on"><img src="images/fig1_inundation_small_multiples.jpg" alt="Maps of St. Augustine inundated at 1, 3, 5, 7 and 9 ft of sea level rise" loading="eager" decoding="async"></figure><figure class="g-slide"><img src="images/fig2_land_loss_by_level.jpg" alt="Bar chart of land lost at each level of sea level rise" loading="lazy" decoding="async"></figure><figure class="g-slide"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="Map of historic sites and parks touched by inundated land at 3 ft" loading="lazy" decoding="async"></figure><button class="g-arrow g-prev" type="button" aria-label="Previous">&#8249;</button><button class="g-arrow g-next" type="button" aria-label="Next">&#8250;</button><button class="g-full" type="button">Open full size</button></div><div class="g-bar"><p class="g-cap">Land newly inundated at 1, 3, 5, 7 and 9 ft</p><span class="g-count">1 / 3</span></div><div class="g-strip"><button class="g-thumb on" type="button" aria-label="Show 1 of 3: Land newly inundated at 1, 3, 5, 7 and 9 ft"><img src="images/fig1_inundation_small_multiples.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 2 of 3: Share of city land lost at each level"><img src="images/fig2_land_loss_by_level.jpg" alt="" loading="lazy" decoding="async"></button><button class="g-thumb" type="button" aria-label="Show 3 of 3: Historic sites and parks touched at 3 ft"><img src="images/fig3_sites_at_risk_3ft.jpg" alt="" loading="lazy" decoding="async"></button></div></div></div>
       </div>
       <div class="panel" role="tabpanel" id="pp-surge" aria-labelledby="pt-surge" hidden>
+      <figure class="reel media">
+        <div class="reel-box">
+          <img id="reel" src="images/simulator-reel.webp" loading="lazy" data-still="images/simulator-poster.jpg" alt="Screen recording of my St. Augustine storm surge simulator: the sea level slider, the live solver panel and the 2.5D old town view." width="1024" height="576">
+          <button class="reel-btn" type="button" id="reel-btn">Pause</button>
+        </div>
+        <figcaption>Recorded from the live site</figcaption>
+      </figure>
         <p class="kicker">2026 · C, WebAssembly, JavaScript</p>
         <h3>St. Augustine storm surge simulator</h3>
-        <p class="lede">A browser simulator that pushes a storm surge across St. Augustine, Florida, step by step, written twice so each version checks the other. The recording at the top of this page is the live site.</p>
+        <p class="lede">A browser simulator that pushes a storm surge across St. Augustine, Florida, step by step, written twice so each version checks the other.</p>
         <p>One version is C compiled to WebAssembly and the other is JavaScript, both stepping the same storm on the same memory. They agree to within a few micrometers of water depth, and water is conserved to a few parts in a billion.</p>
         <div class="nums"><span><b>0.7 ms</b>per C step</span><span><b>2.2 ms</b>per JavaScript step</span><span><b>91%</b>of cells match NOAA</span></div>
         <p style="margin-top:16px">One finding stayed with me: at +3 ft of sea level rise, 2,300 people keep a dry home and still lose every road out of the city.</p>

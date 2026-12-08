@@ -6,7 +6,7 @@ I'm Jie (Fia) Yin, a master's student in Information Systems at Northeastern Uni
 
 It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. A numbered side navigation follows you down the page and marks the section on screen; on phones it becomes a top bar.
 
-The page opens with a looping screen recording of my storm surge simulator, taken from the live site. Projects, Experience and Design each show a list on the left and one entry at a time on the right. In the sea level rise pipeline entry you can move the sea level from 0 to 9 ft and watch St. Augustine flood; the map is drawn on a canvas from a dot grid I made from the pipeline's five inundation maps. Every picture on the page is real work: recordings, figures, screenshots and design boards.
+The page opens with a short introduction: who I am, what I am working on now, and how to reach me. Research shows four figures made from the project's real outputs: one training site's input maps and FEMA answer, and three charts of the results. Projects, Experience and Design each show a list on the left and one entry at a time on the right. In the sea level rise pipeline entry you can move the sea level from 0 to 9 ft and watch St. Augustine flood; the map is drawn on a canvas from a dot grid I made from the pipeline's five inundation maps. The storm surge simulator entry shows a looping screen recording taken from the live site. Every picture on the page is real work: recordings, figures, screenshots and design boards.
 
 ## What's in the repo
 
@@ -16,9 +16,10 @@ robots.txt                  asks crawlers to stay off the site
 images/
   portrait.jpg              profile photo, also in the side navigation
   og-preview.jpg            link preview image for LinkedIn and other sites, 1200 x 627
-  simulator-reel.webp       looping recording of the storm surge simulator, shown at the top
+  simulator-reel.webp       looping recording of the storm surge simulator, in its project entry
   simulator-poster.jpg      still frame of the recording, shown when it is paused
   breath-training.jpg       Breath Training game screen and 3D model
+  research/                 research figures: 01-task, 02-water-cue, 03-judge-agreement, 04-held-out-test
   fig1_inundation_small_multiples.jpg    sea level rise pipeline figures
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
@@ -41,7 +42,8 @@ Text lives in index.html. Each section has an id (about, research, projects, exp
 - A picture in a gallery: every gallery is a `div class="gallery"`. Add a `figure class="g-slide"` with the image, a matching `button class="g-thumb"`, and the caption in the gallery's `data-gallery` list, in the same order. All pictures in one gallery share one frame, so they never change size while you click through.
 - A design project: copy one tab button and its panel in the Design section, give both a new id, and put the boards in images/design/&lt;project&gt;/01.jpg, 02.jpg and so on. Boards are shown whole, never cropped.
 - A project or a job: copy one tab and its panel in Projects or Experience the same way. A project without pictures is fine; its panel is text only.
-- Research, the audit tool, Bee Lab and Scardi don't have pictures yet. When they do, add a gallery to the entry.
+- The audit tool, Bee Lab and Scardi don't have pictures yet. When they do, add a gallery to the entry.
+- Research figures show only aggregate results and training-split sites, never validation or test sites, so the held-out set stays out of model training data.
 
 ## Publishing
 
