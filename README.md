@@ -24,7 +24,6 @@ pdf/
   fig1_inundation_small_multiples.pdf
   fig2_land_loss_by_level.pdf
   fig3_sites_at_risk_3ft.pdf
-  resume.pdf
 ```
 
 ## Updating the site
@@ -32,7 +31,6 @@ pdf/
 Most updates are a file swap. Add a file with the name and folder below, and the page picks it up without any code change:
 
 - Photo: images/portrait.jpg, square, head and shoulders or chest up, at least 600 px wide. Until it exists, the profile card shows my initials.
-- Résumé: pdf/resume.pdf.
 - Design boards: images/design/&lt;project&gt;/01.jpg, 02.jpg and so on, plus cover.jpg for the card.
 - Bee Lab and Scardi garden boards: images/bee-lab.jpg and images/scardi.jpg replace the line drawings.
 - Audit tool screenshot: images/audit-tool.jpg replaces the diagram.

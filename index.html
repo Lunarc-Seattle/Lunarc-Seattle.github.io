@@ -222,12 +222,6 @@ h3{font-family:var(--display);font-size:30px;line-height:1.1;margin:0 0 12px}
 .now-row dt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
 .now-row dd{margin:0;font-size:15px;line-height:1.5}
 @media (max-width:700px){.now-row{grid-template-columns:1fr}.now-row div + div{padding-left:0;border-left:0;border-top:1px solid var(--line)}.now-row div{padding:14px 0}}
-.news{padding:24px 28px 14px}
-.news ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
-.news li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
-.news li:nth-child(-n+2){border-top:0}
-.news time{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--aqua);padding-top:2px}
-@media (max-width:860px){.news ol{grid-template-columns:1fr}.news li:nth-child(2){border-top:1px solid var(--line)}}
 
 /* Small motions: things rise in as you reach them, tiles lift under the pointer */
 .js-reveal .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -448,7 +442,7 @@ body{font-size:16.5px;line-height:1.65}
 h2{font-weight:700;font-size:clamp(32px,3.4vw,48px);line-height:1.08;letter-spacing:-.03em}
 h2 em{font-style:normal}
 h3{font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.015em}
-.eyebrow,.meta,.toc-nav a,.site-nav a,.theme-btn,.step-n,.status,.figs a,.xp-tab .when,.now-row dt,.news time,.skill-row h3,.honors .yr,.site-foot,.gauge,.rd.light dt,.rc-axis,.video-chip{font-weight:600}
+.eyebrow,.meta,.toc-nav a,.site-nav a,.theme-btn,.step-n,.status,.figs a,.xp-tab .when,.now-row dt,.skill-row h3,.honors .yr,.site-foot,.gauge,.rd.light dt,.rc-axis,.video-chip{font-weight:600}
 .toc-nav ol ol a{font-weight:500}
 .about .big{font-weight:600;font-size:clamp(20px,1.8vw,24px);line-height:1.45;letter-spacing:-.01em}
 .numbers b{font-weight:700;font-size:clamp(26px,2.4vw,36px);letter-spacing:-.03em}
@@ -571,12 +565,6 @@ svg.f{fill:currentColor !important;stroke:none !important}
 .main .numbers b{font-size:clamp(22px,2vw,28px)}
 .main .numbers span{font-size:13px}
 
-/* News */
-.news2{padding:6px 22px}
-.news2 ol{list-style:none;margin:0;padding:0}
-.news2 li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px dashed var(--line-2);font-size:14.5px;line-height:1.55}
-.news2 li:first-child{border-top:0}
-.news2 time{font-size:12.5px;font-weight:700;color:var(--aqua);padding-top:1px;white-space:nowrap}
 
 /* Paper style cards for research and projects */
 .pub{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;padding:16px;align-items:start}
@@ -726,7 +714,6 @@ details.more[open] > summary.stuck .sum-title{display:block}
   .pub,.pub.feat{grid-template-columns:1fr;gap:14px;padding:14px}
   .pub-thumb{aspect-ratio:16/10}
   .seamap canvas{height:260px}
-  .news2 li{grid-template-columns:1fr;gap:2px}
   .tl{padding:4px 16px}
   .chart-box .rc{--rc-label:96px}
   .chart-box .rc-label{font-size:13px}
@@ -774,8 +761,6 @@ details.more[open] > summary.stuck .sum-title{display:block}
       </div>
       <p class="p-open"><i aria-hidden="true"></i>Open to SWE and LLM internships from spring 2027</p>
       <div class="p-btns">
-        <!-- TODO: put your resume in the pdf folder and name it resume.pdf -->
-        <a class="p-btn primary" href="pdf/resume.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Résumé</a>
         <a class="p-btn" href="#design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8l-.4-1a1.6 1.6 0 0 1 1.5-2.2H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>Design work</a>
       </div>
       <div class="p-icons">
@@ -798,7 +783,7 @@ details.more[open] > summary.stuck .sum-title{display:block}
           <p>Nobody assigned either one. I just don’t like staying stuck.</p>
         </div>
         <dl class="now-row">
-          <div><dt>Research</dt><dd>Flood reasoning with <a href="https://www.linkedin.com/in/brianlai9/">Prof. Brian Lai</a>, since September 2026</dd></div>
+          <div><dt>Research</dt><dd>Flood reasoning with <a href="https://www.linkedin.com/in/brianlai9/">Prof. Brian Lai</a></dd></div>
           <div><dt>Based in</dt><dd>San Jose, CA</dd></div>
         </dl>
         <p class="meta">Interests</p>
@@ -846,7 +831,7 @@ details.more[open] > summary.stuck .sum-title{display:block}
               <text class="wlabel sm" x="386" y="303">water</text>
             </svg></figure>
         <div class="pub-body">
-          <p class="badges"><span class="badge accent">In progress</span><!-- TODO: check this is his profile --><a class="badge soft" href="https://www.linkedin.com/in/brianlai9/">Advised by Prof. Brian Lai</a><span class="badge">Since Sep 2026</span><span class="badge-sep" aria-hidden="true"></span><span class="tag">Python</span><span class="tag">Vision-language models</span><span class="tag">Reward design</span><span class="tag">SFT</span><span class="tag">GRPO</span><span class="tag">LoRA</span></p>
+          <p class="badges"><span class="badge accent">In progress</span><!-- TODO: check this is his profile --><a class="badge soft" href="https://www.linkedin.com/in/brianlai9/">Advised by Prof. Brian Lai</a><span class="badge-sep" aria-hidden="true"></span><span class="tag">Python</span><span class="tag">Vision-language models</span><span class="tag">Reward design</span><span class="tag">SFT</span><span class="tag">GRPO</span><span class="tag">LoRA</span></p>
           <h3>Can a model read terrain for flood risk?</h3>
           <p class="lede">Models get the site analysis layers a landscape architect works from and decide where water will pond or flood. Each answer is scored against official flood zone maps for sites in Alachua County, Florida.</p>
           <details class="more">
@@ -1459,7 +1444,7 @@ var DOTGRID = {"cols":143,"rows":232,"spacing":5.0,"w":718,"h":1005,"rows_data":
 
 // Contents: highlight where you are, and fill the side line like a rising water level
 (function () {
-  var SPY = [['about', 'about'], ['news', 'news'], ['research', 'research'], ['probes', 'research'], ['work', 'work'], ['surge', 'work'], ['slr', 'work'],
+  var SPY = [['about', 'about'], ['research', 'research'], ['probes', 'research'], ['work', 'work'], ['surge', 'work'], ['slr', 'work'],
              ['agent', 'work'], ['breath', 'work'], ['experience', 'experience'], ['education', 'education'], ['design', 'design'], ['contact', 'contact']];
   var gauge = document.getElementById('gauge');
   var rail = document.querySelector('.toc-rail'), fill = document.querySelector('.toc-fill');
