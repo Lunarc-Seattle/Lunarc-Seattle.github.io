@@ -182,6 +182,29 @@ section{padding:96px 0 0}
 .panel p{color:var(--soft)}
 .panel .lede{font-size:17.5px;color:var(--ink);line-height:1.6}
 .panel .media{margin-bottom:26px}
+/* TA posts: the post's own picture on top, what it says underneath; hover lifts the card and adds one more line */
+.tcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 30px}
+.tc{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tc-ph{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--line);margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .5s ease,border-color .5s ease}
+.tc-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.tc-k{font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.tc-t{font-size:14.5px;line-height:1.4;font-weight:500}
+.tc-more{font-size:13px;line-height:1.5;color:var(--soft);display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease,margin .55s ease}
+.tc-more > span{overflow:hidden;min-height:0}
+.tc-v{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--muted);transition:color .3s ease}
+.tc-v .ext{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.5}
+.tc:hover,.tc:focus-visible{transform:translateY(-4px)}
+.tc:hover .tc-ph,.tc:focus-visible .tc-ph{box-shadow:0 18px 34px -18px rgba(0,0,0,.4);border-color:var(--line-2)}
+.tc:hover .tc-ph img,.tc:focus-visible .tc-ph img{transform:scale(1.045)}
+.tc:hover .tc-more,.tc:focus-visible .tc-more{grid-template-rows:1fr;opacity:1;margin-top:6px}
+.tc:hover .tc-v{color:var(--accent)}
+.tc:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+@media (hover:none){.tc-more{grid-template-rows:1fr;opacity:1;margin-top:6px}}
+@media (max-width:767px){.tcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-22px;padding-right:22px}.tcs::-webkit-scrollbar{display:none}.tc{flex:0 0 72%;scroll-snap-align:start}}
+.album{margin:22px 0 26px}
+@media (hover:none){.tc-more{max-height:none;opacity:1;transform:none;margin-top:6px}}
+@media (max-width:767px){.tcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:-22px;padding-right:22px}.tcs::-webkit-scrollbar{display:none}.tc{flex:0 0 74%;scroll-snap-align:start}}
 .feat-h{margin:26px 0 10px;font:normal 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .feat{display:grid;gap:10px}
 .feat-i{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color .3s var(--ease),background .3s var(--ease)}
@@ -191,15 +214,51 @@ section{padding:96px 0 0}
 .feat-v{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12.5px;color:var(--accent)}
 .feat-v .ext{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.5}
 .feat-t{font-size:15px;line-height:1.45}
-.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.mg-i{display:block;text-decoration:none;color:var(--ink)}
-.mg-i img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:8px;transition:opacity .3s var(--ease)}
-.mg-i:hover img{opacity:.85}
-.mg-t{display:block;font-size:13.5px;line-height:1.4}
-.mg-k{display:block;font-size:12px;color:var(--muted);margin-top:3px}
-.mg:not(.all) .mg-more{display:none}
-.mg-all{margin-top:14px;font:inherit;font-size:13px;color:var(--accent);background:none;border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;cursor:pointer}
-@media (max-width:767px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Media album: closed, a fanned stack with a count beside it; open, a row you can swipe */
+.album{--w:210px;position:relative;display:flex;align-items:center;gap:36px}
+.al-cards{position:relative;flex:none;width:calc(var(--w) + 4 * 46px + 30px);height:calc(var(--w) * .625 + 40px);cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.al-c{position:absolute;left:10px;top:20px;width:var(--w);text-decoration:none;color:var(--ink);z-index:calc(20 - var(--i));
+  transform:translateX(calc(min(var(--i),4) * 30px)) rotate(calc((min(var(--i),4) - 2) * 3.5deg));transform-origin:50% 90%;
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+.al-c:nth-child(n+6){opacity:0}
+.al-ph{display:block;border-radius:10px;overflow:hidden;background:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 24px -8px rgba(0,0,0,.28);transition:box-shadow .5s ease}
+.al-ph img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.al-cap{display:none}
+.album:not(.is-open) .al-cards:hover .al-c,.album:not(.is-open) .al-cards:focus-visible .al-c{transform:translateX(calc(min(var(--i),4) * 46px)) translateY(calc(-4px - min(var(--i),4) * 2px)) rotate(calc((min(var(--i),4) - 2) * 6deg))}
+.album:not(.is-open) .al-cards:hover .al-ph{box-shadow:0 2px 4px rgba(0,0,0,.08),0 18px 36px -10px rgba(0,0,0,.35)}
+.album:not(.is-open) .al-cards:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:12px}
+.al-side{min-width:0}
+.al-n{margin:0;font-size:14px;color:var(--muted)}.al-n b{display:block;font:500 34px/1.05 var(--serif);color:var(--ink)}
+.al-s{margin:6px 0 12px;font-size:13.5px;color:var(--muted);line-height:1.45;max-width:260px}
+.al-go{display:inline-flex;gap:8px;font-size:13.5px;color:var(--accent);border:1px solid var(--line-2);border-radius:999px;padding:7px 15px;cursor:pointer;transition:border-color .3s ease,gap .3s ease}
+.album:not(.is-open) .al-cards:hover ~ .al-side .al-go,.al-go:hover{gap:12px;border-color:var(--accent)}
+.al-bar{display:none}
+.album.is-open{display:block}
+.album.is-open .al-cards{width:auto;height:auto;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding:30px 14px 26px;margin:0;border-radius:6px;
+  background:#111 linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.03));
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+.album.is-open{position:relative}
+.album.is-open::before,.album.is-open::after{content:"";position:absolute;left:0;right:0;height:10px;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.78) 9px 19px,transparent 19px 28px);-webkit-mask:linear-gradient(#000,#000);
+  border-radius:2px;opacity:.9}
+.album.is-open::before{top:10px}
+.album.is-open::after{top:calc(var(--film-h,0px) - 20px)}
+.album.is-open .al-cards:active{cursor:grabbing}
+.album.is-open .al-cards::-webkit-scrollbar{display:none}
+.album.is-open .al-c{position:relative;left:auto;top:auto;flex:none;width:calc(var(--w) + 30px);transform:none;opacity:1;color:#eee}
+.album.is-open .al-ph{box-shadow:none;border-radius:3px}
+.album.is-open .al-k{color:#8d8d8d}
+.album.is-open .al-c:hover .al-ph img{transform:scale(1.06)}
+.album.is-open .al-cap{display:block;padding-top:9px}
+.al-t{display:block;font-size:13.5px;line-height:1.4}
+.al-k{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.album.is-open .al-side{display:none}
+.album.is-open .al-bar{display:flex;gap:8px;margin-top:12px}
+.al-bar button{font:inherit;font-size:13px;color:var(--soft);background:none;border:1px solid var(--line-2);border-radius:999px;min-width:34px;height:32px;padding:0 12px;cursor:pointer}
+.al-bar button:hover{color:var(--ink);border-color:var(--ink)}
+.al-close{margin-left:auto}
+@media (max-width:767px){.album{--w:170px;gap:10px;flex-direction:column;align-items:flex-start}.al-cards{width:calc(var(--w) + 4 * 30px + 30px)}.al-side{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.al-n b{display:inline;font-size:26px;margin-right:4px}.al-s{margin:0;flex-basis:100%;order:3}.al-go{order:2}.album:not(.is-open) .al-cards:hover .al-c{transform:translateX(calc(min(var(--i),4) * 30px)) rotate(calc((min(var(--i),4) - 2) * 3.5deg))}}
+@media (max-width:420px){.album{--w:150px}}
 .d-note{max-width:700px;margin:18px 0 0;line-height:1.6}
 .bul{margin:6px 0 0;padding-left:18px;color:var(--soft)}.bul li{margin:6px 0}
 .nums{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 4px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
@@ -505,7 +564,7 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
   <div class="sec-h"><i>04</i><h2 id="experience-h">Experience</h2><p>Work, teaching and leadership</p></div>
   <div class="split" data-tabs>
     <div class="list" role="tablist" aria-label="Experience"><button class="tab on" role="tab" type="button" id="xt-ta" aria-controls="xp-ta" aria-selected="true" tabindex="0"><span class="tab-t">Teaching Assistant</span><span class="tab-s">Northeastern University</span><span class="tab-hl">SEIS TA peer mentor · 7 TAs</span></button><button class="tab" role="tab" type="button" id="xt-sofcloud" aria-controls="xp-sofcloud" aria-selected="false" tabindex="-1"><span class="tab-t">Software Engineer Intern</span><span class="tab-s">SofCloud Technology Co., Ltd.</span></button><button class="tab" role="tab" type="button" id="xt-mcc" aria-controls="xp-mcc" aria-selected="false" tabindex="-1"><span class="tab-t">GIS Developer Intern</span><span class="tab-s">MCC Huatian Engineering &amp; Technology Corporation</span></button><button class="tab" role="tab" type="button" id="xt-ambassador" aria-controls="xp-ambassador" aria-selected="false" tabindex="-1"><span class="tab-t">Graduate Student Ambassador</span><span class="tab-s">Northeastern University</span><span class="tab-hl">Events for over half the campus</span></button><button class="tab" role="tab" type="button" id="xt-sofoju" aria-controls="xp-sofoju" aria-selected="false" tabindex="-1"><span class="tab-t">Full-Stack Developer Intern</span><span class="tab-s">SofoJu Technology Co., Ltd.</span></button><button class="tab" role="tab" type="button" id="xt-uf-intern" aria-controls="xp-uf-intern" aria-selected="false" tabindex="-1"><span class="tab-t">Landscape Design Intern</span><span class="tab-s">University of Florida</span></button><button class="tab" role="tab" type="button" id="xt-photo" aria-controls="xp-photo" aria-selected="false" tabindex="-1"><span class="tab-t">Vice President</span><span class="tab-s">Photography Association, Huazhong Agricultural University</span></button></div>
-    <div><div class="panel" role="tabpanel" id="xp-ta" aria-labelledby="xt-ta"><p class="kicker">Jan 2026 – present · San Jose, CA</p><h3>Teaching Assistant</h3><p class="org">Northeastern University</p><p class="sub">Advanced Techniques with Large Language Models (INFO 7374)</p><div class="nums"><span><b>1 of 3</b>SEIS TA peer mentors</span><span><b>7</b>TAs I mentor</span><span><b>5</b>project assignments I support</span></div><p>Debug students’ Python training configs, data formats and retrieval pipelines across five project assignments (SFT, DPO, GRPO, RAG and agents), in office hours and one-on-one sessions.</p><ul class=bul><li>Run each revised assignment myself before release, and proposed a midpoint check that the professor adopted.</li><li>Piloted the course’s new assignment flow, from finding a model’s failures to fixing them with RL, using my flood project.</li><li>Selected as one of three SEIS TA peer mentors for Fall 2026, one per campus; I mentor 7 TAs and run weekly sessions for the California based TAs.</li></ul><p class=feat-h>Featured</p><div class=feat><a class="feat-i" href="https://www.linkedin.com/posts/northeasternuniversity-seis-teachingassistants-ugcPost-7533624760799526913-85J8/"><img src="images/ta/peer-mentor.jpg" alt="SEIS TA peer mentor spotlight card for Jie (Fia) Yin, Silicon Valley, mentoring 7 TAs" loading="lazy" decoding="async" width="96" height="96"><span><span class="feat-k"><b>Northeastern University SEIS</b> · LinkedIn · Dec 2026</span><span class="feat-t">Meet our Fall 2026 TA peer mentors: Jie (Fia) Yin, Silicon Valley, mentoring 7 TAs</span><span class="feat-v">View post <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></span></a><a class="feat-i" href="https://www.linkedin.com/posts/seis-northeasternuniversity-studenttakeover-share-7521666459362758656-OwFL/"><img src="images/ta/takeover.jpg" alt="SEIS student takeover poster introducing Jie (Fia) Yin" loading="lazy" decoding="async" width="96" height="96"><span><span class="feat-k"><b>Northeastern University SEIS</b> · LinkedIn · Nov 2026</span><span class="feat-t">Student takeover: meet Jie (Fia) Yin, from landscape architecture to software and AI, TA for Advanced Techniques with LLMs</span><span class="feat-v">View post <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></span></a><a class="feat-i" href="https://www.linkedin.com/posts/northeasternuniversity-seis-studenttakeover-ugcPost-7525927122419351552-UuiY/"><img src="images/ta/day-in-life.jpg" alt="Video still of Jie (Fia) Yin talking with a student about a project" loading="lazy" decoding="async" width="96" height="96"><span><span class="feat-k"><b>Northeastern University SEIS</b> · LinkedIn · Nov 2026</span><span class="feat-t">A day in the life of a SEIS student in Silicon Valley: class prep, project checkpoints with students and a meeting with my advisor</span><span class="feat-v">View post <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></span></a></div></div><div class="panel" role="tabpanel" id="xp-sofcloud" aria-labelledby="xt-sofcloud" hidden><p class="kicker">Aug 2025 – Dec 2025 · Nanjing, China</p><h3>Software Engineer Intern</h3><p class="org">SofCloud Technology Co., Ltd.</p><p class="sub">Cloud and web platform</p><p>Built polygon and polyline editing tools for an internal HD map annotation platform in React, TypeScript and WebGL, with vertex editing, snapping and undo/redo.</p><ul class=bul><li>Implemented REST APIs on PostGIS for map uploads and bounding box queries, including a Python import step that checks and reprojects Shapefile and GeoJSON files, with unit and integration tests in CI.</li></ul></div><div class="panel" role="tabpanel" id="xp-mcc" aria-labelledby="xt-mcc" hidden><p class="kicker">Feb 2025 – May 2025 · Nanjing, China</p><h3>GIS Developer Intern</h3><p class="org">MCC Huatian Engineering &amp; Technology Corporation</p><p class="sub">Geospatial data and flood risk analysis</p><p>Built a Python geospatial pipeline (GeoPandas, Shapely, GDAL) that replaced a manual ArcGIS workflow: it reprojects NOAA inundation and Census boundary layers to a metric CRS, clips and dissolves the flood polygons for each scenario, and computes land loss for 1 to 9 ft of sea level rise in one run.</p><ul class=bul><li>Subtracted open water and already flooded land before measuring loss, and checked the computed land area against Census figures.</li><li>Shared the St. Augustine, Florida study (inundation maps from 1 to 9 ft, land lost at each level, historic houses and parks at risk) with the design team as an example of how flooding is mapped and projected in the US, while the institute reassessed flood risk for a Yangtze riverside wetland park it had designed.</li></ul></div><div class="panel" role="tabpanel" id="xp-ambassador" aria-labelledby="xt-ambassador" hidden><p class="kicker">Feb 2023 – Aug 2024 · San Jose, CA</p><h3>Graduate Student Ambassador</h3><p class="org">Northeastern University</p><p class="sub">Student Services, part-time</p><div class="nums"><span><b>50%+</b>of campus students reached</span><span><b>3</b>colleges at orientation</span><span><b>18</b>months as an ambassador</span></div><p>Owned events from start to finish with Global Learning Support and the Dean’s Office, reaching more than half of the campus’s students.</p><ul class=bul><li>Organized events such as Coffee Chat with Silicon Valley Alumni, and served as student moderator.</li><li>Co-organized and co-hosted AI for Job-Hunting, and hosted events from Husky Bowling to a hike on the Coyote Creek Trail.</li><li>Orientation leader for new students across three colleges.</li><li>Represented the College of Engineering at orientation and graduation, and helped students find the support they needed.</li><li>Led weekly check-ins with the ambassador team and served as the students’ liaison to school staff.</li></ul><p class="feat-h">Media</p><div class="mg"><a class="mg-i" href="https://www.linkedin.com/feed/update/urn:li:activity:7207541403705311233/"><img src="images/ambassador/ai-event.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Co-organized and co-hosted AI for Job-Hunting, a career event for students</span><span class="mg-k">LinkedIn · Jun 2024</span></a><a class="mg-i" href="https://www.linkedin.com/feed/update/urn:li:activity:7103067057843273729/"><img src="images/ambassador/orientation.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Orientation leader, welcoming new students across three colleges</span><span class="mg-k">LinkedIn · Aug 2023</span></a><a class="mg-i" href="https://www.instagram.com/p/CumaGvbOJH-/"><img src="images/ambassador/strategy-2023.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Strategy planning with the Student Ambassador team for the year ahead</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Jul 2023</span></a><a class="mg-i" href="https://www.instagram.com/p/C0vGnQKLn2C/"><img src="images/ambassador/planning-2024.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Planning next term’s calendar of events with the ambassador team</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Dec 2023</span></a><a class="mg-i" href="https://www.instagram.com/p/C3JtUMSOLYf/"><img src="images/ambassador/lunar-new-year.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Lunar New Year celebration, the Year of the Dragon</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Feb 2024</span></a><a class="mg-i" href="https://www.instagram.com/p/C2dNmqhSg8C/"><img src="images/ambassador/bowling.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Hosted the Husky Bowling event</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Jan 2024</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/Cw2t_fqRvQs/"><img src="images/ambassador/hike.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Co-hosted a group hike on the Coyote Creek Trail before classes began</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Sep 2023</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/C3WDA1Lv4Wb/"><img src="images/ambassador/valentines.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Valentine’s Day College Hour, with flowers and cupcakes</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Feb 2024</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/C5E32YgONN9/"><img src="images/ambassador/retreat.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Student Leader Retreat</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Mar 2024</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/C57R5MJL5Ga/"><img src="images/ambassador/recognition-2024.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Student Leader Recognition Reception</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · Apr 2024</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/CsEzNJaPxI0/"><img src="images/ambassador/recognition-2023.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Celebrating the 139 student leaders of Silicon Valley and San Francisco</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · May 2023</span></a><a class="mg-i mg-more" href="https://www.instagram.com/p/C6hEQ9wvxqN/"><img src="images/ambassador/grad-week.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="mg-t">Grad Week, from regalia pickup to the Grad Mixer</span><span class="mg-k">Northeastern in Silicon Valley · Instagram · May 2024</span></a></div><button class="mg-all" type="button" aria-expanded="false">Show all 12</button></div><div class="panel" role="tabpanel" id="xp-sofoju" aria-labelledby="xt-sofoju" hidden><p class="kicker">Aug 2022 – Dec 2022 · Nanjing, China</p><h3>Full-Stack Developer Intern</h3><p class="org">SofoJu Technology Co., Ltd.</p><p class="sub">Ingenius User Menu Management System</p><p>Built user, role, menu and permission management with role-based access control in a Spring Boot (Java) internal cloud platform, including tree-structured menus with cascade updates.</p><ul class=bul><li>Built the role-based access control on Apache Shiro, with JavaScript admin pages for company admins.</li><li>Supported production debugging, on-call work and storage layer monitoring.</li></ul></div><div class="panel" role="tabpanel" id="xp-uf-intern" aria-labelledby="xt-uf-intern" hidden><p class="kicker">Sep 2018 – Dec 2018 · Gainesville, FL</p><h3>Landscape Design Intern</h3><p class="org">University of Florida</p><p class="sub">Landscape design and visual presentation</p><p>Ran on-site user research and site analysis for two garden projects, and turned the findings into visual plans for client review.</p><ul class=bul><li>Drew the master plan for a private residential garden, the Scardi Family Garden, on my own.</li><li>Assisted on the entrance garden for UF’s Honey Bee Research and Extension Laboratory.</li><li>Presented the plans to clients in English.</li></ul></div><div class="panel" role="tabpanel" id="xp-photo" aria-labelledby="xt-photo" hidden><p class="kicker">Jun 2015 – Jun 2018 · Wuhan, China</p><h3>Vice President</h3><p class="org">Photography Association, Huazhong Agricultural University</p><p class="sub">Student club</p><p>Ran the club’s monthly events with the team, from choosing sites and themes to planning and promotion.</p><ul class=bul><li>Events included an LGBTQ+ film screening for Pride Month and a showcase of women photographers for Women’s History Month.</li><li>Managed membership and the club’s chat groups.</li></ul></div></div>
+    <div><div class="panel" role="tabpanel" id="xp-ta" aria-labelledby="xt-ta"><p class="kicker">Jan 2026 – present · San Jose, CA</p><h3>Teaching Assistant</h3><p class="org">Northeastern University</p><p class="sub">Advanced Techniques with Large Language Models (INFO 7374)</p><div class="nums"><span><b>1 of 3</b>SEIS TA peer mentors</span><span><b>7</b>TAs I mentor</span><span><b>5</b>project assignments I support</span></div><div class="tcs"><a class="tc" href="https://www.linkedin.com/posts/northeasternuniversity-seis-teachingassistants-ugcPost-7533624760799526913-85J8/"><span class="tc-ph"><img src="images/ta/peer-mentor.jpg" alt="SEIS TA peer mentor spotlight card for Jie (Fia) Yin, Silicon Valley, mentoring 7 TAs" loading="lazy" decoding="async" width="600" height="600"></span><span class="tc-k">TA peer mentor spotlight</span><span class="tc-t">One of three SEIS TA peer mentors, mentoring 7 TAs</span><span class="tc-more"><span>“My favorite part of being a TA peer mentor is watching new TAs go from unsure to confident over my mentor sessions.”</span></span><span class="tc-v">Northeastern SEIS on LinkedIn <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></a><a class="tc" href="https://www.linkedin.com/posts/seis-northeasternuniversity-studenttakeover-share-7521666459362758656-OwFL/"><span class="tc-ph"><img src="images/ta/takeover.jpg" alt="SEIS student takeover poster introducing Jie (Fia) Yin" loading="lazy" decoding="async" width="600" height="600"></span><span class="tc-k">Student takeover</span><span class="tc-t">SEIS gave me its Instagram and Facebook Stories for a day</span><span class="tc-more"><span>From landscape architecture to software and AI, and a TA for Advanced Techniques with LLMs.</span></span><span class="tc-v">Northeastern SEIS on LinkedIn <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></a><a class="tc" href="https://www.linkedin.com/posts/northeasternuniversity-seis-studenttakeover-ugcPost-7525927122419351552-UuiY/"><span class="tc-ph"><img src="images/ta/day-in-life.jpg" alt="Video still of Jie (Fia) Yin talking with a student about a project" loading="lazy" decoding="async" width="600" height="600"></span><span class="tc-k">A day in the life</span><span class="tc-t">Class prep and project checkpoints with my students</span><span class="tc-more"><span>Then a walk around campus and an evening meeting with my advisor about courses and career goals.</span></span><span class="tc-v">Northeastern SEIS on LinkedIn <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9"/></svg></span></a></div><p>Debug students’ Python training configs, data formats and retrieval pipelines across five project assignments (SFT, DPO, GRPO, RAG and agents), in office hours and one-on-one sessions.</p><ul class=bul><li>Run each revised assignment myself before release, and proposed a midpoint check that the professor adopted.</li><li>Piloted the course’s new assignment flow, from finding a model’s failures to fixing them with RL, using my flood project.</li><li>Selected as one of three SEIS TA peer mentors for Fall 2026, one per campus; I mentor 7 TAs and run weekly sessions for the California based TAs.</li></ul></div><div class="panel" role="tabpanel" id="xp-sofcloud" aria-labelledby="xt-sofcloud" hidden><p class="kicker">Aug 2025 – Dec 2025 · Nanjing, China</p><h3>Software Engineer Intern</h3><p class="org">SofCloud Technology Co., Ltd.</p><p class="sub">Cloud and web platform</p><p>Built polygon and polyline editing tools for an internal HD map annotation platform in React, TypeScript and WebGL, with vertex editing, snapping and undo/redo.</p><ul class=bul><li>Implemented REST APIs on PostGIS for map uploads and bounding box queries, including a Python import step that checks and reprojects Shapefile and GeoJSON files, with unit and integration tests in CI.</li></ul></div><div class="panel" role="tabpanel" id="xp-mcc" aria-labelledby="xt-mcc" hidden><p class="kicker">Feb 2025 – May 2025 · Nanjing, China</p><h3>GIS Developer Intern</h3><p class="org">MCC Huatian Engineering &amp; Technology Corporation</p><p class="sub">Geospatial data and flood risk analysis</p><p>Built a Python geospatial pipeline (GeoPandas, Shapely, GDAL) that replaced a manual ArcGIS workflow: it reprojects NOAA inundation and Census boundary layers to a metric CRS, clips and dissolves the flood polygons for each scenario, and computes land loss for 1 to 9 ft of sea level rise in one run.</p><ul class=bul><li>Subtracted open water and already flooded land before measuring loss, and checked the computed land area against Census figures.</li><li>Shared the St. Augustine, Florida study (inundation maps from 1 to 9 ft, land lost at each level, historic houses and parks at risk) with the design team as an example of how flooding is mapped and projected in the US, while the institute reassessed flood risk for a Yangtze riverside wetland park it had designed.</li></ul></div><div class="panel" role="tabpanel" id="xp-ambassador" aria-labelledby="xt-ambassador" hidden><p class="kicker">Feb 2023 – Aug 2024 · San Jose, CA</p><h3>Graduate Student Ambassador</h3><p class="org">Northeastern University</p><div class="nums"><span><b>50%+</b>of campus students reached</span><span><b>3</b>colleges at orientation</span><span><b>18</b>months as an ambassador</span></div><div class="album" data-album><div class="al-cards" role="button" tabindex="0" aria-expanded="false" aria-label="Open 12 posts"><a class="al-c" href="https://www.linkedin.com/feed/update/urn:li:activity:7207541403705311233/" tabindex="-1" style="--i:0"><span class="al-ph"><img src="images/ambassador/ai-event.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Co-organized and co-hosted AI for Job-Hunting, a career event for students</span><span class="al-k">LinkedIn · Jun 2024</span></span></a><a class="al-c" href="https://www.linkedin.com/feed/update/urn:li:activity:7103067057843273729/" tabindex="-1" style="--i:1"><span class="al-ph"><img src="images/ambassador/orientation.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Orientation leader, welcoming new students across three colleges</span><span class="al-k">LinkedIn · Aug 2023</span></span></a><a class="al-c" href="https://www.instagram.com/p/CumaGvbOJH-/" tabindex="-1" style="--i:2"><span class="al-ph"><img src="images/ambassador/strategy-2023.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Strategy planning with the Student Ambassador team for the year ahead</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Jul 2023</span></span></a><a class="al-c" href="https://www.instagram.com/p/C0vGnQKLn2C/" tabindex="-1" style="--i:3"><span class="al-ph"><img src="images/ambassador/planning-2024.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Planning next term’s calendar of events with the ambassador team</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Dec 2023</span></span></a><a class="al-c" href="https://www.instagram.com/p/C3JtUMSOLYf/" tabindex="-1" style="--i:4"><span class="al-ph"><img src="images/ambassador/lunar-new-year.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Lunar New Year celebration, the Year of the Dragon</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Feb 2024</span></span></a><a class="al-c" href="https://www.instagram.com/p/C2dNmqhSg8C/" tabindex="-1" style="--i:5"><span class="al-ph"><img src="images/ambassador/bowling.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Hosted the Husky Bowling event</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Jan 2024</span></span></a><a class="al-c" href="https://www.instagram.com/p/Cw2t_fqRvQs/" tabindex="-1" style="--i:6"><span class="al-ph"><img src="images/ambassador/hike.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Co-hosted a group hike on the Coyote Creek Trail before classes began</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Sep 2023</span></span></a><a class="al-c" href="https://www.instagram.com/p/C3WDA1Lv4Wb/" tabindex="-1" style="--i:7"><span class="al-ph"><img src="images/ambassador/valentines.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Valentine’s Day College Hour, with flowers and cupcakes</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Feb 2024</span></span></a><a class="al-c" href="https://www.instagram.com/p/C5E32YgONN9/" tabindex="-1" style="--i:8"><span class="al-ph"><img src="images/ambassador/retreat.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Student Leader Retreat</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Mar 2024</span></span></a><a class="al-c" href="https://www.instagram.com/p/C57R5MJL5Ga/" tabindex="-1" style="--i:9"><span class="al-ph"><img src="images/ambassador/recognition-2024.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Student Leader Recognition Reception</span><span class="al-k">Northeastern in Silicon Valley · Instagram · Apr 2024</span></span></a><a class="al-c" href="https://www.instagram.com/p/CsEzNJaPxI0/" tabindex="-1" style="--i:10"><span class="al-ph"><img src="images/ambassador/recognition-2023.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Celebrating the 139 student leaders of Silicon Valley and San Francisco</span><span class="al-k">Northeastern in Silicon Valley · Instagram · May 2023</span></span></a><a class="al-c" href="https://www.instagram.com/p/C6hEQ9wvxqN/" tabindex="-1" style="--i:11"><span class="al-ph"><img src="images/ambassador/grad-week.jpg" alt="" loading="lazy" decoding="async" width="480" height="300"></span><span class="al-cap"><span class="al-t">Grad Week, from regalia pickup to the Grad Mixer</span><span class="al-k">Northeastern in Silicon Valley · Instagram · May 2024</span></span></a></div><div class="al-side"><p class="al-n"><b>12</b> posts</p><p class="al-s">LinkedIn and Northeastern in Silicon Valley, 2023–2024</p><span class="al-go">Open the album <span aria-hidden="true">→</span></span></div><div class="al-bar"><button class="al-prev" type="button" aria-label="Previous">&#8249;</button><button class="al-next" type="button" aria-label="Next">&#8250;</button><button class="al-close" type="button">Close</button></div></div><p>Owned events from start to finish with Global Learning Support and the Dean’s Office, reaching more than half of the campus’s students.</p><ul class=bul><li>Organized events such as Coffee Chat with Silicon Valley Alumni, and served as student moderator.</li><li>Co-organized and co-hosted AI for Job-Hunting, and hosted events from Husky Bowling to a hike on the Coyote Creek Trail.</li><li>Orientation leader for new students across three colleges.</li><li>Represented the College of Engineering at orientation and graduation, and helped students find the support they needed.</li><li>Led weekly check-ins with the ambassador team and served as the students’ liaison to school staff.</li></ul></div><div class="panel" role="tabpanel" id="xp-sofoju" aria-labelledby="xt-sofoju" hidden><p class="kicker">Aug 2022 – Dec 2022 · Nanjing, China</p><h3>Full-Stack Developer Intern</h3><p class="org">SofoJu Technology Co., Ltd.</p><p class="sub">Ingenius User Menu Management System</p><p>Built user, role, menu and permission management with role-based access control in a Spring Boot (Java) internal cloud platform, including tree-structured menus with cascade updates.</p><ul class=bul><li>Built the role-based access control on Apache Shiro, with JavaScript admin pages for company admins.</li><li>Supported production debugging, on-call work and storage layer monitoring.</li></ul></div><div class="panel" role="tabpanel" id="xp-uf-intern" aria-labelledby="xt-uf-intern" hidden><p class="kicker">Sep 2018 – Dec 2018 · Gainesville, FL</p><h3>Landscape Design Intern</h3><p class="org">University of Florida</p><p class="sub">Landscape design and visual presentation</p><p>Ran on-site user research and site analysis for two garden projects, and turned the findings into visual plans for client review.</p><ul class=bul><li>Drew the master plan for a private residential garden, the Scardi Family Garden, on my own.</li><li>Assisted on the entrance garden for UF’s Honey Bee Research and Extension Laboratory.</li><li>Presented the plans to clients in English.</li></ul></div><div class="panel" role="tabpanel" id="xp-photo" aria-labelledby="xt-photo" hidden><p class="kicker">Jun 2015 – Jun 2018 · Wuhan, China</p><h3>Vice President</h3><p class="org">Photography Association, Huazhong Agricultural University</p><p class="sub">Student club</p><p>Ran the club’s monthly events with the team, from choosing sites and themes to planning and promotion.</p><ul class=bul><li>Events included an LGBTQ+ film screening for Pride Month and a showcase of women photographers for Women’s History Month.</li><li>Managed membership and the club’s chat groups.</li></ul></div></div>
   </div>
   <p class="sub-h">Skills</p>
   <dl class="skills"><div><dt>AI and LLMs</dt><dd>PyTorch, Hugging Face Transformers, PEFT (LoRA), SFT, GRPO, vision-language models, RAG (BM25, MiniLM), LangGraph, ReAct, MCP, LLM evaluation, reward design</dd></div><div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, Java, C, C# (Rhino), SQL, Bash</dd></div><div><dt>Web and backend</dt><dd>React, Tailwind CSS, Canvas, WebGL, WebAssembly, Web Audio, Web Bluetooth, Node.js (Express), Spring Boot, REST APIs, PostgreSQL and PostGIS</dd></div><div><dt>Data and GIS</dt><dd>GeoPandas, NumPy, PostGIS, Shapefile and GeoJSON, NOAA, Census and OpenStreetMap data</dd></div><div><dt>Testing and tools</dt><dd>pytest, unit and integration tests, GitHub Actions CI/CD, Git, Docker, Make, Linux, Claude Code</dd></div><div><dt>Design</dt><dd>User research, journey maps, wireframing, Adobe XD, Illustrator, Rhino</dd></div></dl>
@@ -550,6 +609,32 @@ footer .inner{display:flex;justify-content:space-between;gap:16px;padding-top:22
   </div>
 </dialog>
 
+<script>
+// Deep link, first pass: runs as soon as the page is parsed, before the animation library downloads.
+// It selects the entry, marks the page "deep" (no pinned intro, no fade-ins, so nothing moves later), jumps and shows the page.
+(function () {
+  var R = document.documentElement, h = location.hash.slice(1);
+  var p = /^[a-z0-9-]+$/.test(h) && (document.getElementById('xp-' + h) || document.getElementById('pp-' + h) || document.getElementById('dp-' + h));
+  if (!p) { R.classList.remove('dl'); return; }
+  R.classList.add('deep');
+  var box = p.closest('[data-tabs]');
+  if (box) box.querySelectorAll('[role=tab]').forEach(function (t) {
+    var on = t.getAttribute('aria-controls') === p.id, q = document.getElementById(t.getAttribute('aria-controls'));
+    t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; if (q) q.hidden = !on;
+  });
+  p.style.animation = 'none';
+  window.__deepJump = function () {
+    var el = window.innerWidth <= 1080 ? p : (box || p), y = 0, nav = document.querySelector('.topnav');
+    for (var e = el; e; e = e.offsetParent) y += e.offsetTop;
+    var was = R.style.scrollBehavior; R.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y - (nav ? nav.offsetHeight : 0) - 26);
+    R.style.scrollBehavior = was;
+  };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.__deepJump();
+  R.classList.remove('dl');
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
@@ -696,14 +781,72 @@ document.documentElement.classList.add('js');
   });
 })();
 
-// Media grids: show the first six, a button shows the rest
-document.querySelectorAll('.mg-all').forEach(function (b) {
-  b.addEventListener('click', function () {
-    var g = b.previousElementSibling, open = g.classList.toggle('all');
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    b.textContent = open ? 'Show fewer' : 'Show all ' + g.children.length;
+// Media album: click the stack and each photo flies from the stack to its place in the row (FLIP); Close flies them back
+(function () {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-album]').forEach(function (al) {
+    var box = al.querySelector('.al-cards'), cards = Array.prototype.slice.call(al.querySelectorAll('.al-c'));
+    function flip(open) {
+      var first = cards.map(function (c) { return c.getBoundingClientRect(); });
+      al.classList.toggle('is-open', open);
+      box.setAttribute('aria-expanded', open ? 'true' : 'false');
+      box.setAttribute('role', open ? 'list' : 'button'); box.tabIndex = open ? -1 : 0;
+      cards.forEach(function (c) { c.tabIndex = open ? 0 : -1; });
+      if (open) box.scrollLeft = 0;
+      if (!open) film(false);
+      if (still) { if (open) film(true); return; }
+      cards.forEach(function (c, i) {
+        var a = first[i], b = c.getBoundingClientRect();
+        if (!b.width) return;
+        c.style.transition = 'none';
+        c.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ')';
+        c.style.transformOrigin = '0 0';
+        if (open && i > 4) c.style.opacity = '0';
+      });
+      box.offsetWidth;   // apply the inverted positions before animating back to none
+      cards.forEach(function (c, i) {
+        c.style.transition = 'transform .8s cubic-bezier(.2,.8,.2,1) ' + (i * 35) + 'ms, opacity .5s ease ' + (i * 35) + 'ms';
+        c.style.transform = ''; c.style.opacity = '';
+        setTimeout(function () { c.style.transition = ''; c.style.transformOrigin = ''; }, 900 + i * 35);
+      });
+      if (open) setTimeout(function () { if (al.classList.contains('is-open')) film(true); }, 950 + cards.length * 35);
+    }
+    // Film: copies of the cards follow the originals so the strip loops; it moves about 32 px a second,
+    // pauses while hovered, touched or focused, and when off screen. Without motion it is a plain strip.
+    var clones = [], raf = 0, hold = false, seen = true, last = 0, pos = 0;
+    function film(on) {
+      cancelAnimationFrame(raf);
+      clones.forEach(function (c) { c.remove(); }); clones = [];
+      if (!on) return;
+      al.style.setProperty('--film-h', box.offsetHeight + 'px');
+      cards.forEach(function (c) { var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; box.appendChild(k); clones.push(k); });
+      if (still) return;
+      pos = box.scrollLeft; last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+    function tick(t) {
+      raf = requestAnimationFrame(tick);
+      var dt = last ? Math.min(t - last, 50) : 0; last = t;
+      if (hold || !seen || document.hidden) { pos = box.scrollLeft; return; }
+      var half = clones.length ? clones[0].offsetLeft - cards[0].offsetLeft : 0;
+      pos += dt * 0.032;
+      if (half && pos >= half) pos -= half;
+      box.scrollLeft = pos;
+    }
+    ['pointerenter', 'focusin', 'touchstart'].forEach(function (e) { box.addEventListener(e, function () { hold = true; }, { passive: true }); });
+    box.addEventListener('pointerleave', function () { hold = false; });
+    box.addEventListener('focusout', function () { hold = false; });
+    box.addEventListener('touchend', function () { setTimeout(function () { hold = false; }, 2500); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { seen = en[0].isIntersecting; }).observe(box);
+    box.addEventListener('click', function (e) { if (!al.classList.contains('is-open')) { e.preventDefault(); flip(true); } });
+    box.addEventListener('keydown', function (e) { if (!al.classList.contains('is-open') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(true); cards[0].focus(); } });
+    al.querySelector('.al-go').addEventListener('click', function () { flip(true); });
+    al.querySelector('.al-close').addEventListener('click', function () { flip(false); box.focus(); });
+    function step(d) { var w = cards[0].getBoundingClientRect().width + 14; box.scrollBy({ left: d * w * 2, behavior: still ? 'auto' : 'smooth' }); setTimeout(function () { pos = box.scrollLeft; }, 600); }
+    al.querySelector('.al-prev').addEventListener('click', function () { step(-1); });
+    al.querySelector('.al-next').addEventListener('click', function () { step(1); });
   });
-});
+})();
 
 // Navigation: appears after the first screen, a pill slides to the section on screen,
 // and links scroll with a fast start and a firm stop (ease-out expo)
@@ -764,7 +907,7 @@ document.querySelectorAll('.mg-all').forEach(function (b) {
   var all = []; SEL.forEach(function (q) { document.querySelectorAll(q).forEach(function (e) { if (all.indexOf(e) < 0) all.push(e); }); });
   var els = all.filter(function (e) { return !all.some(function (o) { return o !== e && o.contains(e); }); });   // never animate a box and its child
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still || !window.gsap || !window.ScrollTrigger || !els.length) return;
+  if (still || !window.gsap || !window.ScrollTrigger || !els.length || document.documentElement.classList.contains('deep')) return;
   gsap.set(els, { y: 40, opacity: 0 });
   ScrollTrigger.batch(els, {
     start: 'top 90%', once: true,
@@ -792,7 +935,7 @@ document.querySelectorAll('.mg-all').forEach(function (b) {
     p.innerHTML = out.join('').trim();
   });
   var words = box.querySelectorAll('.w');
-  if (!window.gsap || !window.ScrollTrigger) { words.forEach(function (w) { w.style.opacity = 1; }); return; }
+  if (!window.gsap || !window.ScrollTrigger || document.documentElement.classList.contains('deep')) { words.forEach(function (w) { w.style.opacity = 1; }); return; }
   gsap.registerPlugin(ScrollTrigger);
   gsap.matchMedia().add({ desktop: '(min-width: 768px)', mobile: '(max-width: 767px)', reduce: '(prefers-reduced-motion: reduce)' }, function (c) {
     if (c.conditions.reduce) { gsap.set(words, { opacity: 1 }); return; }
@@ -858,43 +1001,25 @@ document.querySelectorAll('.mg-all').forEach(function (b) {
   resize(); set(idx);
 })();
 
-// Deep links: #ambassador, #ta, #slr, #debary and so on open that entry and jump to it.
-// It jumps at once, then again whenever the layout settles (fonts, images, the pinned first screen),
-// and stops correcting as soon as the visitor scrolls on their own.
+// Deep links, later pass: corrects the jump while fonts and images settle, until the visitor scrolls; also handles a changed hash
 (function () {
   var stop = false;
-  function target() {
-    var h = decodeURIComponent(location.hash.slice(1)); if (!h) return null;
-    return document.getElementById('xp-' + h) || document.getElementById('pp-' + h) || document.getElementById('dp-' + h);
-  }
-  function open(p) {
-    var t = document.querySelector('[role=tab][aria-controls="' + p.id + '"]');
-    if (t && t.getAttribute('aria-selected') !== 'true') { window.__deepLink = true; t.click(); window.__deepLink = false; }
-  }
-  function jump() {
-    var p = target(); if (!p || stop) return;
-    open(p);
-    var box = window.innerWidth <= 1080 ? p : p.closest('.split') || p;
-    var root = document.documentElement, was = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';                      // the page scrolls smoothly; a deep link should not
-    var y = 0, el = box; while (el) { y += el.offsetTop; el = el.offsetParent; }   // offsetTop ignores the reveal animation's transform
-    var nav = document.querySelector('.topnav');
-    window.scrollTo(0, y - (nav ? nav.offsetHeight : 0) - 26);
-    root.style.scrollBehavior = was;
-  }
-  var root = document.documentElement;
-  function reveal() { root.classList.remove('dl'); }
-  if (!target()) { reveal(); window.addEventListener('hashchange', function () { stop = false; jump(); }); return; }
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, function () { stop = true; }, { once: true, passive: true }); });
-  jump();
-  requestAnimationFrame(function () { jump(); reveal(); });   // shown only once it is in place
-  document.addEventListener('DOMContentLoaded', jump);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(jump);
-  window.addEventListener('load', function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); jump(); });
-  if (window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', jump);
-  [150, 500, 1200, 2500].forEach(function (t) { setTimeout(jump, t); });
-  window.addEventListener('hashchange', function () { stop = false; jump(); });
+  function fix() { if (!stop && window.__deepJump) window.__deepJump(); }
+  if (window.__deepJump) {
+    fix();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fix);
+    window.addEventListener('load', function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); fix(); });
+  }
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.slice(1), p = /^[a-z0-9-]+$/.test(h) && (document.getElementById('xp-' + h) || document.getElementById('pp-' + h) || document.getElementById('dp-' + h));
+    if (!p) return;
+    var t = document.querySelector('[role=tab][aria-controls="' + p.id + '"]');
+    if (t) { window.__deepLink = true; t.click(); window.__deepLink = false; }
+    var el = window.innerWidth <= 1080 ? p : p.closest('[data-tabs]') || p, y = 0, nav = document.querySelector('.topnav');
+    for (var e = el; e; e = e.offsetParent) y += e.offsetTop;
+    window.scrollTo({ top: y - (nav ? nav.offsetHeight : 0) - 26, behavior: 'smooth' });
+  });
 })();
 
 </script>
