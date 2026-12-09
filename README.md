@@ -19,6 +19,7 @@ images/
   simulator-reel.webp       looping recording of the storm surge simulator, in its project entry
   simulator-poster.jpg      still frame of the recording, shown when it is paused
   breath-training.jpg       Breath Training game screen and 3D model
+  breath/                   Breath Runner: gameplay and web app tour recordings with their covers, three level loops (webp), four web app screens, design boards, sketches and the device model
   research/                 research posters, 01-project to 08-height-task, 1920 x 1080 at 2x
   rising-water/             old town loop (mp4 + poster), roads, Hurricane Matthew, solver stills
   ta/                       thumbnails of Northeastern SEIS's LinkedIn posts about my TA work, linked from the TA entry
@@ -29,7 +30,6 @@ images/
   design/
     debary/                 DeBary Agrihood, 3 boards
     sri-lanka/              Mangrove Nourishment, 2 boards
-    st-augustine/           flood and coastline urban design, 1 board
     nanjing/                Intelligent Dynamic, 5 parts
 pdf/
   fig1_inundation_small_multiples.pdf
