@@ -21,6 +21,8 @@ images/
   breath-training.jpg       Breath Training game screen and 3D model
   research/                 research posters, 01-project to 08-height-task, 1920 x 1080 at 2x
   rising-water/             old town loop (mp4 + poster), roads, Hurricane Matthew, solver stills
+  ta/                       thumbnails of Northeastern SEIS's LinkedIn posts about my TA work, linked from the TA entry
+  ambassador/               thumbnails of the LinkedIn and Northeastern in Silicon Valley Instagram posts from my ambassador years
   fig1_inundation_small_multiples.jpg    sea level rise pipeline figures
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
