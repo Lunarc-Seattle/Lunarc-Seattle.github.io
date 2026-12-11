@@ -4,9 +4,9 @@ The source of my personal website, https://lunarc-seattle.github.io.
 
 I'm Jie (Fia) Yin, a master's student in Information Systems at Northeastern University in San Jose and a TA for its graduate course on large language models. The site brings together my LLM post-training research, the software I've built, my work experience and my landscape design work.
 
-It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. The first screen is the introduction and fills the window. Once you scroll past it, a numbered navigation bar slides in at the top and marks the section on screen; its links scroll with a fast start and a firm stop.
+It is one static page with no build step and no framework: plain HTML, CSS and JavaScript in index.html, with light and dark modes and a layout that works on phones. The first screen says who I am and what I build, with GitHub, Resume and Email buttons, a featured project and four key numbers. Once you scroll past it, a numbered navigation bar slides in at the top and marks the section on screen; its links scroll with a fast start and a firm stop.
 
-The page opens with a short introduction: who I am, what I am working on now, and how to reach me. Research shows eight posters made from the project's real outputs: the question, the task, where models go wrong, the reward, training, results, what training changed, and a direct test of reading height above drainage. Projects, Experience and Design each show a list on the left and one entry at a time on the right. The St. Augustine sea level rise entry brings the Python pipeline and its interactive page together: a muted loop of the old town flooding from today to +9 ft, a dot map where you move the sea level from 0 to 9 ft (drawn on a canvas from a dot grid I made from the pipeline's five inundation maps), what it found (roads that cut off dry homes, the pipeline's figures, Hurricane Matthew for scale), and the storm surge solver with its 70 second walkthrough and three stills. Every picture on the page is real work: recordings, figures, screenshots and design boards.
+The page opens with a short introduction: who I am, what I am working on now, and how to reach me. Research shows eight posters made from the project's real outputs: the question, the task, where models go wrong, the reward, training, results, what training changed, and a direct test of reading height above drainage. Projects, Experience and Design each show a list on the left and one entry at a time on the right; on phones the list becomes a row of chips that stays under the navigation bar. Each entry ends with a button to the next one, and each section with a button to the next section. The St. Augustine sea level rise entry brings the Python pipeline and its interactive page together: a muted loop of the old town flooding from today to +9 ft, a dot map where you move the sea level from 0 to 9 ft (drawn on a canvas from a dot grid I made from the pipeline's five inundation maps), what it found (roads that cut off dry homes, the pipeline's figures, Hurricane Matthew for scale), and the storm surge solver with its 70 second walkthrough and three stills. Every picture on the page is real work: recordings, figures, screenshots and design boards.
 
 ## What's in the repo
 
@@ -14,7 +14,8 @@ The page opens with a short introduction: who I am, what I am working on now, an
 index.html                  the whole page: text, styles and scripts
 robots.txt                  asks crawlers to stay off the site
 images/
-  portrait.jpg              profile photo, on the first screen
+  portrait.jpg              profile photo, in About
+  hero-poster.jpg           still of the featured project on the first screen
   og-preview.jpg            link preview image for LinkedIn and other sites, 1200 x 627
   simulator-reel.webp       looping recording of the storm surge simulator, in its project entry
   simulator-poster.jpg      still frame of the recording, shown when it is paused
@@ -24,6 +25,7 @@ images/
   rising-water/             old town loop (mp4 + poster), roads, Hurricane Matthew, solver stills
   ta/                       thumbnails of Northeastern SEIS's LinkedIn posts about my TA work, linked from the TA entry
   ambassador/               thumbnails of the LinkedIn and Northeastern in Silicon Valley Instagram posts from my ambassador years
+  thumbs/                   small pictures beside each entry in the Projects, Experience and Design lists
   fig1_inundation_small_multiples.jpg    sea level rise pipeline figures
   fig2_land_loss_by_level.jpg
   fig3_sites_at_risk_3ft.jpg
